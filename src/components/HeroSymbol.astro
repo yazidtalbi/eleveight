@@ -1,0 +1,68 @@
+---
+const symbol = '/brand/eleveight-symbol.svg';
+---
+<div class="hero-loop hero-symbol" data-hero-symbol data-source={symbol} aria-hidden="true">
+  <img class="symbol-fallback" src="/images/hero-symbol-fallback.webp" width="1248" height="1048" alt="" />
+  <canvas></canvas>
+</div>
+<style>
+  .hero-symbol { --symbol-scale: 1.14; position: relative; aspect-ratio: 1.19; min-width: 0; pointer-events: none; }
+  .symbol-fallback, canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scale(var(--symbol-scale));
+    transform-origin: center 15%;
+  }
+  .symbol-fallback { object-fit: contain; }
+  canvas { display: block; opacity: 0; }
+  [data-state='ready'] canvas { opacity: 1; }
+  [data-state='ready'] .symbol-fallback { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='ready'] canvas { animation: symbol-reveal .55s ease-out; }
+    @keyframes symbol-reveal { from { opacity: .2; } }
+  }
+  @media (max-width: 700px) { .hero-symbol { --symbol-scale: 1.07; aspect-ratio: 1.12; } }
+</style>
+<script>
+  const host = document.querySelector<HTMLElement>('[data-hero-symbol]');
+  const canvas = host?.querySelector<HTMLCanvasElement>('canvas');
+  const source = host?.dataset.source;
+  if (host && canvas && source) {
+    const controller = new AbortController();
+    let dispose: (() => void) | undefined;
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      try {
+        const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+        if (!context) return;
+        const [{ mountGlassSymbol }, response] = await Promise.all([
+          import('../lib/hero/glass-symbol'),
+          fetch(source, { signal: controller.signal }),
+        ]);
+        if (!response.ok) return;
+        const svg = await response.text();
+        if (controller.signal.aborted || !host.isConnected || context.isContextLost()) return;
+        dispose = mountGlassSymbol(host, canvas, context, svg);
+      } catch {
+        // Keep the still render visible when WebGL or the source asset is unavailable.
+        delete host.dataset.state;
+      }
+    });
+    observer.observe(host);
+    canvas.addEventListener('webglcontextlost', () => {
+      controller.abort();
+      dispose?.();
+      dispose = undefined;
+      delete host.dataset.state;
+    });
+    window.addEventListener('pagehide', event => {
+      if (event.persisted) return;
+      observer.disconnect();
+      controller.abort();
+      dispose?.();
+    });
+  }
+</script>

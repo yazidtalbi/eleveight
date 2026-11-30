@@ -1,0 +1,67 @@
+---
+import Arrow from './Arrow.astro';
+import type { SubmenuLink } from '../lib/navigation';
+interface Props {
+  id: string;
+  href: string;
+  label: string;
+  columns: SubmenuLink[][];
+  current: boolean;
+}
+const { id, href, label, columns, current } = Astro.props;
+---
+<div class="business-submenu" {id} hidden>
+  <div class="wrap business-submenu-inner">
+    <a class="submenu-overview" {href} hreflang="en" aria-current={current ? 'page' : undefined}>
+      {label}<Arrow direction="diagonal" />
+    </a>
+    <div class="submenu-groups">
+      {columns.map(links => (
+        <ul class="submenu-group">
+          {links.map(link => <li>
+            <a href={link.href} hreflang="en" lang={link.lang ?? 'en'}>{link.label}</a>
+          </li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .business-submenu {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--header));
+    overflow: auto;
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+    box-shadow: 0 1.25rem 2.5rem rgb(1 9 24 / .28);
+  }
+  .business-submenu-inner { padding-block: clamp(2.35rem, 4.65vw, 5rem); }
+  .submenu-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 64rem; gap: clamp(1.3rem, 5vw, 6rem); }
+  .submenu-group { min-width: 0; display: grid; align-content: start; padding: 0; margin: .85rem 0 0; list-style: none; }
+  .submenu-group li a { display: block; padding: .42rem 0; color: var(--muted); text-decoration: none; font-size: clamp(1rem, 1.18vw, 1.2rem); }
+  .submenu-group li a:hover, .submenu-group li a:focus-visible { color: var(--accent); }
+  .submenu-overview {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    min-height: 44px;
+    gap: .65rem;
+    padding-block-end: .65rem;
+    border-block-end: 1px solid var(--line);
+    font-size: clamp(1.45rem, 2.35vw, 2.65rem);
+    letter-spacing: -.035em;
+    line-height: 1.12;
+    text-decoration: none;
+  }
+  .submenu-overview:hover, .submenu-overview:focus-visible { border-color: var(--accent); }
+  .submenu-overview :global(.arrow) { width: 1.05rem; height: 1.05rem; color: var(--accent); }
+  @media (max-width: 1099px) {
+    .business-submenu { position: static; max-height: none; overflow: visible; box-shadow: none; border-block: 0; margin-block: .55rem 1.1rem; }
+    .business-submenu-inner { width: auto; padding: 1rem clamp(.85rem, 3vw, 2rem); }
+    .submenu-groups { grid-template-columns: 1fr; gap: 1.15rem; }
+    .submenu-overview { font-size: 1.35rem; }
+    .submenu-group { margin-block-start: .45rem; }
+    .submenu-group li a { min-height: 44px; align-content: center; padding: .55rem 0; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { site } from '../content/site';
+import { getLocale, localizedLinks } from '../content/locales';
+const locale = getLocale(Astro.url.pathname.replace(/\/$/, ''));
+const fr = locale === 'fr';
+const companyLinks = site.navigation.filter(({ href }) => href === '/join-us' || href === '/about-us');
+const footerLinks = localizedLinks([...companyLinks, { href: '/contact', label: 'Contact us' }, ...site.legal], locale);
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <a href={fr ? '/fr' : '/'} class="brand" aria-label={fr ? 'Accueil Eleveight' : 'Eleveight home'}><img {...site.brand.logo} alt="Eleveight" /></a>
+    <div class="footer-bottom">
+      <nav class="footer-links" aria-label={fr ? 'Navigation de pied de page' : 'Footer navigation'}>
+        {footerLinks.map(item => <a href={item.href} hreflang={item.hreflang}>{item.label}</a>)}
+      </nav>
+      <p class="footer-copyright">© {new Date().getFullYear()} Eleveight</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: #030b1a;
+    border-block-start: 1px solid var(--line);
+    padding-block: clamp(1.75rem, 3vw, 2.5rem) 1rem;
+  }
+  .site-footer .wrap { display: grid; justify-items: start; gap: .85rem; }
+  .site-footer .brand { width: 9rem; }
+  .footer-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    gap: .5rem 1.5rem;
+    width: 100%;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: clamp(1rem, 2.2vw, 2.5rem);
+  }
+  .footer-links a { display: inline-block; padding-block: .35rem; }
+  a { text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+  .footer-copyright { justify-self: end; font-size: .875rem; white-space: nowrap; }
+  @media (max-width: 540px) {
+    .footer-bottom { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

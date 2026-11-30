@@ -1,0 +1,6 @@
+---
+const { direction = 'right' } = Astro.props as { direction?: 'left' | 'right' | 'down' | 'diagonal' };
+---
+<svg class:list={['arrow', direction]} aria-hidden="true" viewBox="0 0 24 24" fill="none">
+  <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+</svg>

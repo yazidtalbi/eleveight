@@ -1,0 +1,25 @@
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import tailwind from '@astrojs/tailwind';
+
+export default defineConfig({
+  site: process.env.SITE_URL || undefined,
+  trailingSlash: 'ignore',
+  devToolbar: { enabled: false },
+  vite: {
+    optimizeDeps: {
+      include: [
+        'gsap',
+        'three',
+        'three/addons/loaders/SVGLoader.js',
+        'three/addons/utils/BufferGeometryUtils.js',
+      ],
+    },
+  },
+  integrations: [
+    tailwind({ applyBaseStyles: false }),
+    ...(process.env.SITE_URL && process.env.PUBLIC_CONTENT_PREVIEW !== 'true' ? [sitemap({
+      filter: (page) => !['/legal-notice', '/privacy-policy', '/cookies', '/diversity-and-inclusion'].includes(new URL(page).pathname.replace(/\/$/, '')),
+    })] : []),
+  ],
+});

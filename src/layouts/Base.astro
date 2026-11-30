@@ -1,0 +1,99 @@
+---
+import '../styles/typography.css';
+import 'lenis/dist/lenis.css';
+import '../styles/global.css';
+import type { Link, SEO } from '../content/models';
+import { pageSEO, site } from '../content/site';
+import { previewContent } from '../lib/content';
+import { getLocale } from '../content/locales';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { seo?: SEO; breadcrumbs?: Link[]; noindex?: boolean; schema?: object[] }
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const locale = getLocale(path);
+const landing = path === '/' || path === '/fr';
+const { seo = pageSEO[path], breadcrumbs, noindex, schema = [] } = Astro.props;
+const title = path === '/' ? seo.title : `${seo.title} | ${site.name}`;
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
+const social = new URL(seo.social ?? site.brand.social, Astro.site ?? Astro.url.origin).href;
+const data = [...schema];
+if (Astro.site && breadcrumbs?.length) data.push({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [{ href: '/', label: 'Home' }, ...breadcrumbs].map((item, index) => ({
+    '@type': 'ListItem', position: index + 1, name: item.label, item: new URL(item.href, Astro.site).href,
+  })),
+});
+if (Astro.site && path === '/') data.push({
+  '@context': 'https://schema.org', '@type': 'Organization', name: site.name,
+  url: Astro.site.href, logo: new URL(site.brand.logo.src, Astro.site).href,
+  ...(site.contact.linkedIn ? { sameAs: [site.contact.linkedIn] } : {}),
+});
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#051630" />
+    <title>{title}</title>
+    <meta name="description" content={seo.description} />
+    {(noindex || previewContent) && <meta name="robots" content="noindex, follow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {Astro.site && landing && <>
+      <link rel="alternate" hreflang="en" href={new URL('/', Astro.site).href} />
+      <link rel="alternate" hreflang="fr" href={new URL('/fr', Astro.site).href} />
+    </>}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:image" content={social} />
+    <meta property="og:type" content={path.startsWith('/insights/') ? 'article' : 'website'} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={site.brand.favicon} type="image/png" sizes="64x64" />
+    {data.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />}
+  </head>
+  <body class={landing ? 'landing-page' : 'interior-page'}>
+    <a class="skip-link" href="#main-content">{locale === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
+    <Header />
+    <main id="main-content"><slot /></main>
+    <Footer />
+  </body>
+</html>
+<script>
+  import Lenis from 'lenis';
+  import { initScrollReveal } from '../lib/scroll-reveal';
+
+  const main = document.querySelector<HTMLElement>('#main-content');
+  const stopReveal = main && initScrollReveal(main);
+
+  const scroll = new Lenis({
+    autoRaf: true,
+    lerp: 0.12,
+    stopInertiaOnNavigate: true,
+    prevent: node => node.matches(
+      '.business-submenu, .tab-list, textarea, #site-navigation.is-open',
+    ),
+  });
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const url = new URL(link.href);
+    if (!url.hash || url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search) return;
+    const target = document.getElementById(url.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    if (location.hash !== url.hash) history.pushState(null, '', url);
+    if (!target.matches('a[href], button, input, textarea, select, [tabindex]')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    scroll.scrollTo(target);
+  });
+
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
+    scroll.destroy();
+    stopReveal?.();
+  });
+</script>

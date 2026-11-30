@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Tabs from '../components/Tabs.astro';
+import ContactForm from '../components/ContactForm.astro';
+import ContactDetails from '../components/ContactDetails.astro';
+const journeys = [{ slug: 'client', label: 'I’m a client' }, { slug: 'talent', label: 'I’m a talent' }] as const;
+---
+<Base>
+  <PageHero title="Contact" intro="Tell us about your technology project or the kind of work you’re looking for." />
+  <Tabs layout="strip" items={[...journeys]} param="type" label="Contact options">
+    {journeys.map(journey => <section class="wrap tab-panel contact-layout" id={`panel-${journey.slug}`}>
+      <div class="stack">
+        <h2>{journey.slug === 'client' ? 'Project enquiry' : 'Applications'}</h2>
+        <ContactForm kind={journey.slug} />
+      </div>
+      <aside class="contact-offices" aria-label="Eleveight contact information">
+        <ContactDetails />
+      </aside>
+    </section>)}
+  </Tabs>
+</Base>
+
+<style>
+  .contact-offices {
+    align-self: start;
+    background: var(--soft);
+    color: var(--navy);
+    padding: clamp(1.25rem, 3.5vw, 3.65rem);
+  }
+  .contact-offices :global(a:hover) { color: #163b66; }
+  .contact-offices :global(a:focus-visible) { outline-color: var(--navy); }
+</style>

@@ -1,0 +1,66 @@
+---
+import type { PageSection } from '../content/models';
+import { articleHref, getArticle, getCase, getCases, getTeam, getTestimonials } from '../lib/content';
+import Action from './Action.astro';
+import CaseCarousel from './CaseCarousel.astro';
+import ContactForm from './ContactForm.astro';
+import CTA from './CTA.astro';
+import Directory from './Directory.astro';
+import IndustryDirectory from './IndustryDirectory.astro';
+import EditorialCard from './EditorialCard.astro';
+import LogoStrip from './LogoStrip.astro';
+import Media from './Media.astro';
+import Metrics from './Metrics.astro';
+import PageHero from './PageHero.astro';
+import BusinessHero from './BusinessHero.astro';
+import type { Artwork } from './BusinessArtwork.astro';
+import RichText from './RichText.astro';
+interface Props { sections: PageSection[]; heroArtwork?: Artwork }
+const { sections, heroArtwork } = Astro.props;
+---
+{sections.map(section => {
+  switch (section.type) {
+    case 'hero':
+      return heroArtwork
+        ? <BusinessHero title={section.title} intro={section.intro} artwork={heroArtwork} />
+        : <PageHero title={section.title} intro={section.intro} media={section.media} />;
+    case 'text':
+      return <section class="wrap section"><div class="reading flow">{section.title && <h2>{section.title}</h2>}<RichText blocks={section.body} /></div></section>;
+    case 'imageText':
+      return <section class="wrap section split">
+        <div class="stack"><h2>{section.title}</h2><p>{section.text}</p>{section.link && <Action href={section.link.href} label={section.link.label} variant="text" />}</div>
+        <Media id={section.media} />
+      </section>;
+    case 'metrics':
+      return <section class="wrap section"><Metrics items={section.items} /></section>;
+    case 'logos':
+      return <LogoStrip />;
+    case 'features':
+      return <section class="wrap section split">
+        <h2>{section.title}</h2><div class="rows">{section.items.map(item => <div class="row"><h3>{item.title}</h3><p>{item.text}</p></div>)}</div>
+      </section>;
+    case 'tabs':
+      return section.collection === 'industries' ? <IndustryDirectory /> : <Directory kind={section.collection} />;
+    case 'cases':
+      return <CaseCarousel items={section.slugs ? section.slugs.flatMap(slug => getCase(slug) ?? []) : getCases()} />;
+    case 'related': {
+      const items = section.slugs.flatMap(slug => getArticle(slug) ?? []);
+      return items.length > 0 && <section class="wrap section stack">
+        <h2>Reading</h2>
+        <div class="editorial-grid">{items.map(item => <EditorialCard title={item.title} media={item.media} href={articleHref(item.slug)} />)}</div>
+      </section>;
+    }
+    case 'testimonials': {
+      const people = getTeam();
+      const quotes = getTestimonials().filter(item => people.some(person => person.id === item.person));
+      return quotes.length > 0 && <section class="wrap section stack">
+        <h2>Testimonials</h2>
+        {quotes.map(item => <figure class="reading"><blockquote>{item.quote}</blockquote><figcaption>{people.find(person => person.id === item.person)?.name}</figcaption></figure>)}
+      </section>;
+    }
+    case 'cta':
+      return <CTA title={section.title} text={section.text} link={section.link} />;
+    case 'contact':
+      return <section class="wrap section stack"><h2>Contact us</h2><ContactForm kind="client" /></section>;
+  }
+})}

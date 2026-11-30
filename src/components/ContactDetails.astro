@@ -1,0 +1,49 @@
+---
+import { site } from '../content/site';
+import type { Locale } from '../content/models';
+
+interface Props { locale?: Locale; columns?: boolean }
+const { locale, columns = false } = Astro.props;
+const fr = locale === 'fr';
+const { contact, offices } = site;
+---
+<div class:list={['contact-details', { 'contact-details-columns': columns }]}>
+  <div class="details-group">
+    <h2>{fr ? 'Coordonnées' : 'Contact details'}</h2>
+    <ul>
+      {contact.phones.map(phone => <li><a href={`tel:${phone.replaceAll(' ', '')}`}>{phone}</a></li>)}
+      <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+      <li><a href={contact.linkedIn}>{fr ? 'Eleveight sur LinkedIn' : 'Eleveight on LinkedIn'}</a></li>
+    </ul>
+  </div>
+  <div class="details-group">
+    <h2>{fr ? 'Bureaux' : 'Offices'}</h2>
+    <ul>
+      {offices.map(office => (
+        <li>{office.address ? `${office.address}, ` : `${office.city}, `}{fr && office.country === 'Morocco' ? 'Maroc' : office.country}</li>
+      ))}
+    </ul>
+  </div>
+  <div class="details-group">
+    <h2>{fr ? 'Horaires' : 'Hours'}</h2>
+    <dl>
+      <div><dt>{fr ? 'Lun. – ven.' : 'Mon. – Fri.'}</dt><dd>{contact.hours.weekdays}</dd></div>
+      <div><dt>{fr ? 'Sam. – dim.' : 'Sat. – Sun.'}</dt><dd>{fr ? 'Fermé' : 'Closed'}</dd></div>
+    </dl>
+  </div>
+</div>
+
+<style>
+  .contact-details { display: grid; gap: 1.5rem; font-size: .9375rem; }
+  .contact-details-columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1.25rem 2rem;
+  }
+  .details-group { display: grid; align-content: start; gap: .5rem; }
+  .details-group h2 { font-size: 1.1rem; line-height: 1.3; }
+  ul, dl { display: grid; gap: .35rem; margin: 0; padding: 0; }
+  ul { list-style: none; }
+  a { overflow-wrap: anywhere; }
+  dl > div { display: flex; flex-wrap: wrap; gap: 0 .65rem; }
+  dt { font-weight: 500; }
+</style>

@@ -1,0 +1,133 @@
+---
+import { getDirectory } from '../lib/content';
+import type { ContactJourney } from '../lib/submission';
+interface Props { kind: ContactJourney }
+const { kind } = Astro.props;
+const client = kind === 'client';
+---
+<form class="stack preview-form" data-form={kind} method="post">
+  <p class="help">Preview form. Your details and files stay in this page.</p>
+  <div class="contact-fields">
+    <label class="field"><span>Full name</span><input name="name" autocomplete="name" required maxlength="160" /></label>
+    {client && <label class="field"><span>Company</span><input name="company" autocomplete="organization" required maxlength="160" /></label>}
+    <label class="field"><span>{client ? 'Work email' : 'Email'}</span><input type="email" name="email" autocomplete="email" required maxlength="254" /></label>
+    {client ? <>
+      <label class="field"><span>Phone <small>(optional)</small></span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
+      <label class="field wide"><span>Your need</span>
+        <select name="need" required>
+          <option value="">Select a service</option>
+          {getDirectory('services').map(item => <option value={item.slug}>{item.label}</option>)}
+          <option value="other">Other</option>
+        </select>
+      </label>
+    </> : <>
+      <label class="field"><span>LinkedIn profile URL <small>(optional)</small></span><input name="linkedin" type="url" inputmode="url" placeholder="https://www.linkedin.com/in/…" maxlength="240" /></label>
+      <label class="field"><span>Main capability</span>
+        <select name="capability" required>
+          <option value="">Select your capability</option>
+          {getDirectory('capabilities').map(item => <option value={item.slug}>{item.label}</option>)}
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label class="field"><span>Looking for</span>
+        <select name="opportunity" required>
+          <option value="">Select an option</option>
+          <option>Permanent role</option><option>Freelance mission</option><option>Either</option>
+        </select>
+      </label>
+      <label class="field"><span>CV (PDF)</span><input name="cv" type="file" accept="application/pdf,.pdf" required /></label>
+    </>}
+    <label class="field wide"><span>Message {!client && <small>(optional)</small>}</span><textarea name="message" required={client} maxlength="4000"></textarea></label>
+  </div>
+  <div class="stack consent-block">
+    <label class="consent"><input type="checkbox" name="consent" required /><span>{client ? 'I agree to the processing of my information to respond to my request.' : 'I agree to the processing of my profile to consider me for relevant opportunities.'}</span></label>
+    <a class="help" href="/privacy-policy">Read the draft privacy policy</a>
+  </div>
+  <noscript><p class="help">JavaScript is required to validate this preview form.</p></noscript>
+  <button class="action" type="submit" disabled data-submit>{client ? 'Preview request' : 'Preview application'}</button>
+  <p data-feedback role="status" aria-live="polite"></p>
+</form>
+<style>
+  .consent-block { gap: .45rem; }
+  .consent-block a { width: fit-content; }
+  small { color: var(--muted); font-size: .875rem; font-weight: 400; }
+  [data-feedback]:empty { margin: 0; }
+</style>
+<script>
+  import { previewSubmission, validatePdf, type ContactJourney } from '../lib/submission';
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-form]')) {
+    const journey = form.dataset.form as ContactJourney;
+    const fields = [...form.querySelectorAll<Control>('input, select, textarea')];
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const feedback = form.querySelector<HTMLElement>('[data-feedback]')!;
+    const label = submit.textContent;
+    const need = form.querySelector<HTMLSelectElement>('[name=need]');
+    const needParam = new URLSearchParams(location.search).get('need');
+    if (need && needParam && [...need.options].some(option => option.value === needParam)) need.value = needParam;
+
+    function setError(field: Control, message = '') {
+      const id = `${journey}-error-${field.name}`;
+      let note = document.getElementById(id);
+      if (!note && message) {
+        note = document.createElement('span');
+        note.id = id;
+        note.className = 'form-error';
+        if (field.name === 'consent') field.parentElement?.after(note);
+        else field.after(note);
+      }
+      if (message && note) {
+        note.textContent = message;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', id);
+      } else {
+        note?.remove();
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
+    }
+
+    for (const field of fields) field.addEventListener('input', () => {
+      setError(field);
+      feedback.textContent = '';
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      submit.disabled = true;
+      submit.textContent = 'Checking details…';
+      form.setAttribute('aria-busy', 'true');
+      let firstError: Control | undefined;
+      try {
+        for (const field of fields) {
+          let message = field.validationMessage;
+          if (field.required && field.type !== 'checkbox' && field.type !== 'file' && !field.value.trim()) message = 'Fill in this field.';
+          if (!message && field.name === 'linkedin' && field.value) {
+            const url = new URL(field.value);
+            if (!['https:', 'http:'].includes(url.protocol) || !/(^|\.)linkedin\.com$/i.test(url.hostname) || !url.pathname.startsWith('/in/')) message = 'Enter a LinkedIn profile URL.';
+          }
+          if (!message && field instanceof HTMLInputElement && field.name === 'cv' && field.files?.[0]) {
+            message = await validatePdf(field.files[0]) ?? '';
+          }
+          setError(field, message);
+          if (!firstError && message) firstError = field;
+        }
+        if (firstError) {
+          feedback.textContent = 'Review the indicated fields.';
+          firstError.focus();
+        } else {
+          const result = await previewSubmission(journey);
+          feedback.textContent = result.message;
+        }
+      } catch {
+        feedback.textContent = 'The preview could not check these details. Try again or contact us by email.';
+      } finally {
+        form.removeAttribute('aria-busy');
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+    });
+    form.noValidate = true;
+    submit.disabled = false;
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+import { getMedia } from '../content/media';
+interface Props { id: string; class?: string; eager?: boolean; sizes?: string; alt?: string }
+const { id, class: classes, eager, alt, sizes = '(max-width: 700px) 90vw, 55vw' } = Astro.props;
+const asset = getMedia(id);
+---
+<div class:list={['media', classes, { 'media-empty': !asset.src }]} style={{ '--ratio': `${asset.width}/${asset.height}`, '--position': asset.position ?? 'center' }} aria-hidden={asset.src ? undefined : 'true'}>
+  {asset.src && <img src={asset.src}
+    srcset={asset.small ? `${asset.small} 480w, ${asset.src} ${asset.width}w` : undefined}
+    sizes={asset.small ? sizes : undefined}
+    width={asset.width} height={asset.height} alt={alt ?? asset.alt}
+    loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />}
+</div>

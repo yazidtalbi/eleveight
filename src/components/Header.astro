@@ -1,0 +1,167 @@
+---
+import { site } from '../content/site';
+import Action from './Action.astro';
+import BusinessSubmenu from './BusinessSubmenu.astro';
+import { getSubmenuLinks } from '../lib/navigation';
+import LanguageSelector from './LanguageSelector.astro';
+import { getLocale, localizedLinks } from '../content/locales';
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const locale = getLocale(pathname);
+const fr = locale === 'fr';
+const landing = pathname === '/' || pathname === '/fr';
+const navLinks = localizedLinks(site.navigation, locale);
+const isActive = (href: string) => href === pathname || (href !== '/' && pathname.startsWith(href + '/'));
+const contact = { href: '/contact', label: fr ? 'Contact' : 'Contact us', current: isActive('/contact') };
+---
+<header class:list={['site-header', { 'landing-header': landing }]}>
+  <div class="header-inner">
+    <a href={fr ? '/fr' : '/'} class="brand" aria-label={fr ? 'Accueil Eleveight' : 'Eleveight home'}><img {...site.brand.logo} alt="Eleveight" /></a>
+    <button class="menu-toggle" type="button" data-close={fr ? 'Fermer' : 'Close'} aria-controls="site-navigation" aria-expanded="false">
+      <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
+    </button>
+    <nav id="site-navigation" aria-label={fr ? 'Navigation principale' : 'Main navigation'}>
+      <ul class="primary-links">
+        {navLinks.map(({href, label, hreflang}) => {
+          const columns = getSubmenuLinks(href, locale);
+          const key = href.slice(1);
+          const active = isActive(href);
+          const submenuID = `submenu-${key}`;
+          return <li>
+            <a class="primary-link" data-submenu-fallback={columns.length ? key : undefined}
+              href={href} hreflang={hreflang} aria-current={active ? 'page' : undefined}>{label}</a>
+            {columns.length > 0 && <>
+              <button class="primary-link submenu-toggle" type="button" hidden data-current={active ? 'true' : undefined}
+                aria-expanded="false" aria-controls={submenuID}>
+                {label}
+                <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.2" /></svg>
+              </button>
+              <BusinessSubmenu id={submenuID} {href} {label} {columns} current={href === pathname} />
+            </>}
+          </li>;
+        })}
+      </ul>
+      <div class="mobile-contact"><Action {...contact} /></div>
+    </nav>
+    <div class="header-utilities">
+      <div class="desktop-contact"><Action {...contact} /></div>
+      <LanguageSelector {locale} {landing} />
+    </div>
+  </div>
+</header>
+<noscript><style>@media (max-width:1099px) { .site-header { position: static; margin: 0; } .header-inner { display: block; padding-block: 1rem; } .menu-toggle { display: none; } #site-navigation { position: static; display: block; max-height: none; padding: 0 0 1rem; } }</style></noscript>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.querySelector<HTMLElement>('#site-navigation');
+  const label = toggle?.querySelector('.menu-label');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    const keepVisible = '.menu-is-open, .submenu-is-open, :has(details[open], :focus-visible)';
+    const threshold = 8;
+    const scrollPosition = () => {
+      const root = document.documentElement;
+      return Math.max(0, Math.min(window.scrollY, root.scrollHeight - root.clientHeight));
+    };
+    let anchor = scrollPosition();
+
+    const showHeader = () => {
+      anchor = scrollPosition();
+      header.classList.remove('is-hidden');
+    };
+
+    window.addEventListener('scroll', () => {
+      const position = scrollPosition();
+      header.classList.toggle('has-scrolled', position > 24);
+      if (position <= 24 || header.matches(keepVisible)) {
+        showHeader();
+        return;
+      }
+
+      if (header.classList.contains('is-hidden')) {
+        anchor = Math.max(anchor, position);
+        if (anchor - position >= threshold) showHeader();
+      } else {
+        anchor = Math.min(anchor, position);
+        if (position - anchor >= threshold && position >= header.offsetHeight) {
+          header.classList.add('is-hidden');
+          anchor = position;
+        }
+      }
+    }, { passive: true });
+    header.addEventListener('focusin', showHeader);
+    const sync = () => {
+      showHeader();
+      header.classList.toggle('has-scrolled', anchor > 24);
+    };
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
+  const submenuToggles = [...(nav?.querySelectorAll<HTMLButtonElement>('.submenu-toggle') ?? [])];
+  const desktop = matchMedia('(min-width: 1100px)');
+  let active: { trigger: HTMLButtonElement; panel: HTMLElement } | undefined;
+
+  function closeSubmenu(restoreFocus = false) {
+    if (!active) return;
+    const { trigger, panel } = active;
+    active = undefined;
+    trigger.setAttribute('aria-expanded', 'false');
+    panel.hidden = true;
+    header?.classList.remove('submenu-is-open');
+    if (restoreFocus) trigger.focus();
+  }
+
+  for (const trigger of submenuToggles) {
+    const panel = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+    if (!panel) continue;
+    const fallback = trigger.parentElement?.querySelector<HTMLElement>('[data-submenu-fallback]');
+    if (fallback) fallback.hidden = true;
+    trigger.hidden = false;
+
+    const openSubmenu = () => {
+      closeSubmenu();
+      active = { trigger, panel };
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      header?.classList.add('submenu-is-open');
+      if (!desktop.matches) trigger.scrollIntoView({ block: 'nearest' });
+    };
+
+    trigger.addEventListener('click', () => {
+      if (active?.trigger === trigger) closeSubmenu();
+      else openSubmenu();
+    });
+    trigger.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      if (active?.trigger !== trigger) openSubmenu();
+      panel.querySelector<HTMLElement>('a')?.focus();
+    });
+  }
+
+  const setOpen = (open: boolean) => {
+    header?.classList.toggle('menu-is-open', open);
+    if (open) header?.querySelector('details[open]')?.removeAttribute('open');
+    else closeSubmenu();
+    toggle?.setAttribute('aria-expanded', String(open));
+    nav?.classList.toggle('is-open', open);
+    if (label) label.textContent = open ? toggle?.dataset.close ?? 'Close' : 'Menu';
+  };
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') === 'false'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (active) closeSubmenu(true);
+    else if (toggle?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !nav?.contains(event.target)) closeSubmenu();
+  });
+  nav?.addEventListener('focusout', event => {
+    if (event.relatedTarget instanceof Node && !nav.contains(event.relatedTarget)) closeSubmenu();
+  });
+  nav?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+  });
+  desktop.addEventListener('change', () => setOpen(false));
+</script>

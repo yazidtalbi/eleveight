@@ -1,0 +1,15 @@
+---
+import type { RichBlock } from '../content/models';
+import Media from './Media.astro';
+interface Props { blocks: RichBlock[] }
+const { blocks } = Astro.props;
+---
+{blocks.map(block => {
+  switch (block.type) {
+    case 'paragraph': return <p>{block.text}</p>;
+    case 'heading': return <h2>{block.text}</h2>;
+    case 'quote': return <blockquote>{block.text}</blockquote>;
+    case 'list': return <ul>{block.items.map(item => <li>{item}</li>)}</ul>;
+    case 'image': return <figure><Media id={block.media} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>;
+  }
+})}

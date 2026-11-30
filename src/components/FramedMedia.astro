@@ -1,0 +1,26 @@
+---
+import Media from './Media.astro';
+interface Props { id: string; class?: string; eager?: boolean; sizes?: string; shape?: 'arch' | 'bowl' }
+const { id, class: classes, eager, sizes, shape = 'arch' } = Astro.props;
+---
+<div class:list={['framed-media', `framed-media-${shape}`, classes]}>
+  <Media {id} {eager} {sizes} class="framed-photo" />
+</div>
+<style>
+  .framed-media {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    aspect-ratio: var(--frame-ratio, 1.58);
+    background: var(--frame-surface, var(--soft));
+  }
+  .framed-media :global(.framed-photo) {
+    position: absolute;
+    inset-inline-end: var(--frame-inset, 5%);
+    width: var(--frame-photo-width, 76%);
+    height: var(--frame-photo-height, 88%);
+  }
+  .framed-media-arch :global(.framed-photo) { inset-block-end: 0; border-radius: 50% 50% 0 0 / 65% 65% 0 0; }
+  .framed-media-bowl { background: var(--frame-surface, var(--ink)); }
+  .framed-media-bowl :global(.framed-photo) { inset-block-start: 0; border-radius: 0 0 50% 50% / 0 0 65% 65%; }
+</style>

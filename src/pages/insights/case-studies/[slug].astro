@@ -1,0 +1,74 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Media from '../../../components/Media.astro';
+import Metrics from '../../../components/Metrics.astro';
+import EditorialCard from '../../../components/EditorialCard.astro';
+import CTA from '../../../components/CTA.astro';
+import { capabilityLabel, caseHref, getCases, previewContent, serviceLabel, tabLink } from '../../../lib/content';
+import type { CaseStudy } from '../../../content/models';
+export function getStaticPaths() {
+  return getCases().map(item => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props as { item: CaseStudy };
+const breadcrumbs = [
+  { label: 'Insights', href: '/insights' },
+  { label: 'Case studies', href: '/insights?type=case' },
+  { label: item.client, href: caseHref(item.slug) },
+];
+const others = getCases().filter(other => other.slug !== item.slug).slice(0, 3);
+const prompts: Record<string, string> = {
+  'bollore-logistics': 'SAP staffing',
+  cepsa: 'SAP staffing',
+  gerdau: 'SAP roll-outs',
+  econocom: 'SAP delivery',
+};
+const fields = [
+  { title: 'Client', value: item.client },
+  { title: 'Sector', value: item.sector },
+  { title: 'Scope', value: item.scope },
+];
+---
+<Base seo={item.seo ?? { title: item.title, description: item.intro }} {breadcrumbs} noindex={item.status === 'draft'}>
+  <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
+  <article>
+    <header class="wrap page-hero detail-hero stack">
+      <p class="metadata">Case study · {item.sector}</p>
+      <h1>{item.title}</h1>
+      <p class="lead">{item.intro}</p>
+      {item.status === 'draft' && <p class="help">Draft case study for review.</p>}
+    </header>
+    <Media id={item.media} class="wrap" eager />
+    <div class="wrap section detail-body">
+      <dl class="case-facts">
+        {fields.map(field => <div><dt>{field.title}</dt><dd>{field.value}</dd></div>)}
+        <div><dt>Service</dt><dd>{item.services.map(slug => <a href={tabLink('services', slug)}>{serviceLabel(slug)}</a>)}</dd></div>
+      </dl>
+      {(['challenge', 'solution', 'results'] as const).map(key => <section class="split case-story">
+        <h2>{key[0].toUpperCase() + key.slice(1)}</h2>
+        <p class="lead">{item.body[key]}</p>
+      </section>)}
+      <Metrics items={item.metrics} preview={previewContent} />
+      <section class="stack">
+        <h2>Related expertise</h2>
+        <div class="links">
+          {item.capabilities.map(slug => <a href={tabLink('capabilities', slug)}>{capabilityLabel(slug)}</a>)}
+          {item.services.map(slug => <a href={tabLink('services', slug)}>{serviceLabel(slug)}</a>)}
+        </div>
+      </section>
+    </div>
+  </article>
+  {others.length > 0 && <section class="wrap section stack">
+    <h2>Related cases</h2>
+    <div class="editorial-grid">{others.map(other => <EditorialCard title={other.title} href={caseHref(other.slug)} media={other.media} category={other.sector} />)}</div>
+  </section>}
+  <CTA title={prompts[item.slug] ?? 'Start a project'} />
+</Base>
+<style>
+  .case-facts { display: grid; grid-template-columns: 1fr 1fr 1.8fr 1.2fr; gap: 1.2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+  .case-facts dt { color: var(--soft); font-size: .875rem; }
+  .case-facts dd { margin-top: .25rem; }
+  .case-story { align-items: start; }
+  .case-story h2 { font-size: clamp(2.6rem, 4.6vw, 5.6rem); }
+  @media (max-width: 700px) { .case-facts { grid-template-columns: 1fr 1fr; } }
+</style>

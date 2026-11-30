@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Media from '../../components/Media.astro';
+import RichText from '../../components/RichText.astro';
+import EditorialCard from '../../components/EditorialCard.astro';
+import CTA from '../../components/CTA.astro';
+import { articleHref, capabilityLabel, getArticles, getCases, getTeam, caseHref, tabLink } from '../../lib/content';
+import type { Article } from '../../content/models';
+export function getStaticPaths() {
+  return getArticles().map(article => ({ params: { slug: article.slug }, props: { article } }));
+}
+const { article } = Astro.props as { article: Article };
+const breadcrumbs = [{ label: 'Insights', href: '/insights' }, { label: article.title, href: articleHref(article.slug) }];
+const author = getTeam().find(person => person.id === article.author);
+const words = article.body.flatMap(block => 'text' in block ? [block.text] : block.type === 'list' ? block.items : []).join(' ').trim().split(/\s+/).filter(Boolean);
+const minutes = Math.max(1, Math.ceil(words.length / 220));
+const published = article.date ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(article.date)) : '';
+const related = getArticles().filter(item => item.slug !== article.slug && (article.related?.includes(item.slug) || item.topic === article.topic)).slice(0, 3);
+const cases = getCases().filter(item => item.capabilities.includes(article.topic)).slice(0, 3);
+const schema = Astro.site && author && article.date && article.status === 'approved' ? [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description: article.excerpt,
+  datePublished: article.date, author: { '@type': 'Person', name: author.name },
+  mainEntityOfPage: new URL(articleHref(article.slug), Astro.site).href,
+}] : [];
+---
+<Base seo={article.seo ?? { title: article.title, description: article.excerpt }} {breadcrumbs} {schema} noindex={article.status === 'draft'}>
+  <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
+  <article>
+    <header class="wrap page-hero detail-hero stack">
+      <a class="metadata" href={tabLink('capabilities', article.topic)}>{capabilityLabel(article.topic)}</a>
+      <h1>{article.title}</h1>
+      <p class="lead">{article.excerpt}</p>
+      <p class="metadata">{author && <>{author.name} · </>}{article.date && <><time datetime={article.date}>{published}</time> · </>}{minutes} min read</p>
+      {article.status === 'draft' && <p class="help">Draft article for review.</p>}
+    </header>
+    <Media id={article.media} class="wrap" eager />
+    <div class="wrap section reading detail-body">
+      {article.takeaways?.length && <section class="takeaways stack"><h2>In brief</h2><ul>{article.takeaways.map(item => <li>{item}</li>)}</ul></section>}
+      <div class="flow"><RichText blocks={article.body} /></div>
+      {author?.bio && <section class="stack"><h2>Author</h2><h3>{author.name}</h3><p>{author.role}</p><p>{author.bio}</p></section>}
+    </div>
+  </article>
+  {(related.length > 0 || cases.length > 0) && <section class="wrap section stack">
+    <h2>Related reading</h2>
+    <div class="editorial-grid">
+      {related.length ? related.map(item => <EditorialCard title={item.title} href={articleHref(item.slug)} media={item.media} category="Expert article" />) : cases.map(item => <EditorialCard title={item.title} href={caseHref(item.slug)} media={item.media} category="Case study" />)}
+    </div>
+  </section>}
+  <CTA title="SAP projects" link={{ label: 'Explore Business Applications', href: tabLink('capabilities', 'business-applications') }} />
+</Base>

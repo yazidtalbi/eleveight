@@ -1,0 +1,12 @@
+---
+import Action from './Action.astro';
+import type { Link } from '../content/models';
+interface Props { title: string; text?: string; link?: Link }
+const { title, text, link = { label: 'Contact us', href: '/contact' } } = Astro.props;
+---
+<section class="cta">
+  <div class="wrap">
+    <div class="stack"><h2>{title}</h2>{text && <p>{text}</p>}</div>
+    <Action href={link.href} label={link.label} />
+  </div>
+</section>

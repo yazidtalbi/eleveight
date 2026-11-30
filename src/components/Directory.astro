@@ -1,0 +1,197 @@
+---
+import Tabs from './Tabs.astro';
+import FramedMedia from './FramedMedia.astro';
+import Action from './Action.astro';
+import Arrow from './Arrow.astro';
+import CTA from './CTA.astro';
+import { comparison, process } from '../content/directories';
+import { type Directory, articleHref, caseHref, getArticle, getCase, getDirectory, serviceLabel, tabLink } from '../lib/content';
+
+interface Props { kind: Exclude<Directory, 'industries'> }
+const { kind } = Astro.props;
+const entries = getDirectory(kind);
+---
+<Tabs layout="strip" items={entries} label={kind === 'services' ? 'Services' : 'Capabilities'}>
+  {entries.map(entry => {
+    const cases = (entry.cases ?? []).flatMap(slug => getCase(slug) ?? []);
+    const related = (entry.related ?? []).flatMap(slug => getArticle(slug) ?? []);
+    const contact = `/contact?${new URLSearchParams({ type: 'client', ...(kind === 'services' ? { need: entry.slug } : {}) })}`;
+    return <section id={`panel-${entry.slug}`} class:list={['directory-panel', `directory-panel-${kind}`]}>
+      <div class="wrap directory-intro">
+        <div class="stack directory-copy">
+          <h2>{entry.heading}</h2>
+          <p class="lead">{entry.intro}</p>
+          <Action href={contact} label="Contact us" variant="text" />
+        </div>
+        <FramedMedia id={entry.media} shape={kind === 'services' ? 'arch' : 'bowl'} class="directory-visual" />
+      </div>
+
+      <div class="directory-sections">
+        {entry.sections.map(section => {
+          const hasTitles = section.items.every(item => item.title);
+          return <section class:list={['wrap directory-detail', { 'directory-list': !hasTitles }]}>
+            <h3>{section.title}</h3>
+            {hasTitles ? <div class="editorial-points">
+              {section.items.map(item => <div class="stack">
+                <h4>{item.title}</h4><p>{item.text}</p>
+              </div>)}
+            </div> : <ul class="plain-list">{section.items.map(item => <li>{item.text}</li>)}</ul>}
+          </section>;
+        })}
+        {cases.length > 0 && <section class="case-band">
+          <div class="wrap directory-detail">
+            <h3>Case studies</h3>
+            <div class:list={['directory-links case-layout', { 'case-layout-pairs': cases.length === 4 }]}>
+              {cases.map(item => <article>
+                <a href={caseHref(item.slug)}>
+                  <Arrow direction="diagonal" />
+                  <div class="stack"><h4>{item.title}</h4><p>{item.intro}</p></div>
+                </a>
+              </article>)}
+            </div>
+          </div>
+        </section>}
+        {entry.services?.length && <section class="wrap directory-detail directory-list">
+          <h3>Services</h3>
+          <div class="directory-links">
+            {entry.services.map(slug => <a href={tabLink('services', slug)}>{serviceLabel(slug)}<Arrow direction="diagonal" /></a>)}
+          </div>
+        </section>}
+        {related.length > 0 && <section class="wrap directory-detail directory-list">
+          <h3>Reading</h3>
+          <div class="directory-links">
+            {related.map(item => <a href={articleHref(item.slug)}>{item.title}<Arrow direction="diagonal" /></a>)}
+          </div>
+        </section>}
+      </div>
+    </section>;
+  })}
+</Tabs>
+
+{kind === 'services' && <>
+  <section class="wrap directory-process directory-list">
+    <h2>Process</h2>
+    <ol class="sequence process">
+      {process.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+    </ol>
+  </section>
+  <section class="directory-comparison">
+    <div class="wrap stack">
+      <h2>Compare services</h2>
+      <table>
+        <thead><tr><th scope="col">Offer</th><th scope="col">Best for</th><th scope="col">Who steers delivery</th></tr></thead>
+        <tbody>{comparison.map(item => <tr><th scope="row"><a href={tabLink('services', item.slug) + `#panel-${item.slug}`}>{serviceLabel(item.slug)}</a></th><td>{item.fit}</td><td>{item.lead}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</>}
+<CTA title="Start a project" />
+
+<style>
+  .directory-panel {
+    padding-block: clamp(3rem, 6.75vw, 7.25rem) var(--directory-space);
+    scroll-margin-top: 3.75rem;
+  }
+  .directory-intro {
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    align-items: center;
+    gap: clamp(1.5rem, 6vw, 7rem);
+  }
+  .directory-copy { gap: clamp(.9rem, 1.7vw, 1.5rem); }
+  .directory-copy h2 {
+    font-size: clamp(3.05rem, 5.45vw, 6rem);
+    line-height: .99;
+    letter-spacing: -.04em;
+    text-wrap: pretty;
+  }
+  .directory-copy .lead { max-width: 36ch; }
+  .directory-panel-services :global(.directory-visual) { --frame-ratio: 1.68; }
+  .directory-panel-capabilities .directory-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.65rem, 4vw, 4rem);
+  }
+  .directory-panel-capabilities .directory-copy { max-width: 50rem; }
+  .directory-panel-capabilities :global(.directory-visual) { --frame-ratio: 2.5; --frame-photo-width: 81%; --frame-photo-height: 92%; }
+  .directory-sections {
+    display: grid;
+    gap: var(--directory-space);
+    margin-block-start: var(--directory-space);
+  }
+  .directory-detail { display: grid; gap: clamp(1.3rem, 3vw, 2.75rem); }
+  .directory-detail h3 {
+    font-size: clamp(2.1rem, 4.05vw, 4.8rem);
+    letter-spacing: -.03em;
+  }
+  .editorial-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: clamp(.6rem, 1.5vw, 1.5rem);
+  }
+  .editorial-points > .stack {
+    align-content: start;
+    min-height: clamp(9rem, 14.5vw, 13rem);
+    gap: .7rem;
+    padding: clamp(1.15rem, 2.55vw, 2.65rem);
+    background: var(--directory-background);
+    border-block-start: 1px solid var(--line);
+  }
+  .editorial-points h4 { font: 300 clamp(1.3rem, 2.1vw, 2.05rem)/1.2 var(--sans); margin: 0; }
+  .directory-list {
+    display: grid;
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+    align-items: start;
+    gap: clamp(1.3rem, 6vw, 6.5rem);
+  }
+  .plain-list { list-style: none; margin: 0; padding: 0; color: var(--ink); }
+  .plain-list li, .directory-links > a {
+    padding-block: clamp(.95rem, 1.65vw, 1.55rem);
+    border-block-start: 1px solid var(--line);
+    font-size: clamp(1.12rem, 1.75vw, 1.7rem);
+  }
+  .plain-list li:last-child, .directory-links > a:last-child { border-block-end: 1px solid var(--line); }
+  .directory-links > a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .85rem;
+    text-decoration: none;
+  }
+  .directory-links :global(.arrow) { color: var(--accent); }
+  .case-band { padding-block: clamp(2.6rem, 5.7vw, 6rem); background: var(--directory-background); }
+  .case-layout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.7vw, 1.8rem); }
+  .case-layout-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-layout article { min-width: 0; }
+  .case-layout article:only-child { grid-column: span 2; }
+  .case-layout a {
+    min-height: 12rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.3rem;
+    padding: clamp(1.05rem, 2.4vw, 2.45rem);
+    background: var(--navy);
+    border-block-start: 1px solid var(--line);
+    text-decoration: none;
+    transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+  }
+  .case-layout a:hover, .case-layout a:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .case-layout a > :global(.arrow) { align-self: end; }
+  .case-layout .stack { gap: .65rem; }
+  .case-layout h4 { font: 400 clamp(1.65rem, 2.55vw, 2.8rem)/1.06 var(--sans); margin: 0; }
+  .directory-process { padding-block: 0 var(--directory-space); }
+  .process { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.55rem clamp(1rem, 3vw, 3.75rem); }
+  .process h3 { font-size: clamp(1.55rem, 2.4vw, 2.8rem); margin-bottom: .55rem; }
+  .directory-comparison { padding-block: clamp(2.6rem, 5.6vw, 5.5rem); margin-block-end: var(--directory-space); background: var(--directory-background); }
+  @media (max-width: 780px) {
+    .directory-intro, .directory-list { grid-template-columns: minmax(0, 1fr); }
+    .directory-panel-capabilities :global(.directory-visual) { --frame-ratio: 1.85; }
+    .case-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .case-layout article:only-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .editorial-points > .stack, .case-layout a { min-height: 0; }
+    .case-layout { grid-template-columns: 1fr; }
+  }
+</style>

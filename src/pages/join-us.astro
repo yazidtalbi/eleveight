@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Action from '../components/Action.astro';
+import CTA from '../components/CTA.astro';
+import FramedMedia from '../components/FramedMedia.astro';
+import { capabilityLabel, getDirectory, getJobs, getTeam, getTestimonials } from '../lib/content';
+const opportunities = getJobs();
+const profiles = getTeam();
+const testimonials = getTestimonials();
+const locations = [...new Set(opportunities.map(job => job.location))].sort();
+const contracts = [...new Set(['Permanent', 'Freelance', ...opportunities.map(job => job.contract)])];
+const application = { label: 'Send a spontaneous application', href: '/contact?type=talent' };
+const values = [
+  ['Impact', 'Work on technology projects where your expertise can make a difference.'],
+  ['Excellence', 'Speak with recruiters who understand your stack and career goals.'],
+  ['People first', 'Stay in touch with your Eleveight contact during your assignment.'],
+  ['Integrity', 'Get clear information about the role and feedback as you go.'],
+];
+---
+<Base>
+  <PageHero title="Careers" intro="Permanent roles and freelance missions. A team that knows your field and follows up after you start." media="careers-hero">
+    <div class="actions"><Action href="#open-positions" label="View open positions" /><Action href={application.href} label="Spontaneous application" variant="outline" arrow={false} /></div>
+  </PageHero>
+  <section class="wrap section split career-values">
+    <h2 id="working-with-us">Working with us</h2>
+    <div class="rows">{values.map(([title, text]) => <div class="row"><h3>{title}</h3><p>{text}</p></div>)}</div>
+  </section>
+  <section class="wrap section stack" id="open-positions" data-jobs>
+    <h2>Open roles</h2>
+    <div class="filters" hidden>
+      <label class="field"><span>Keyword</span><input type="search" placeholder="e.g. SAP FICO" data-job-filter="keyword" /></label>
+      <label class="field"><span>Capability</span><select data-job-filter="capability"><option value="">All capabilities</option>{getDirectory('capabilities').map(item => <option value={item.slug}>{item.label}</option>)}</select></label>
+      <label class="field"><span>Contract</span><select data-job-filter="contract"><option value="">All contracts</option>{contracts.map(item => <option>{item}</option>)}</select></label>
+      <label class="field"><span>Location</span><select data-job-filter="location"><option value="">All locations</option>{locations.map(item => <option>{item}</option>)}</select></label>
+    </div>
+    <div class="stack">
+      {opportunities.map(job => <article class="job" data-job data-capability={job.capability} data-contract={job.contract} data-location={job.location}>
+        <div class="stack"><h3>{job.title}</h3><p>{[capabilityLabel(job.capability), job.contract, job.location].filter(Boolean).join(' · ')}</p><p>{job.description}</p></div>
+        <Action href={job.application} label={`Apply for ${job.title}`} variant="text" />
+      </article>)}
+      <p data-jobs-empty role="status" hidden={opportunities.length > 0}>{opportunities.length ? 'No positions match your filters.' : 'There are no open positions listed at the moment.'}</p>
+    </div>
+    <Action href={application.href} label="Share your profile" variant="text" />
+  </section>
+  <section class="wrap section stack">
+    <h2 id="team-life">Team life</h2>
+    <p class="lead">Our teams work from Paris and Casablanca, with consultants embedded in client projects.</p>
+    <FramedMedia id="careers-life" class="careers-frame" shape="bowl" />
+    {testimonials.map(item => {
+      const person = profiles.find(profile => profile.id === item.person);
+      return person && <figure class="reading"><blockquote>{item.quote}</blockquote><figcaption>{person.name}, {person.role}</figcaption></figure>;
+    })}
+  </section>
+  <CTA title="Applications" link={application} />
+</Base>
+<style>
+  section :global(.careers-frame) { --frame-ratio: 2.15; --frame-photo-width: 78%; }
+  .career-values { align-items: start; }
+  .job { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.2rem; border-top: 1px solid var(--line); padding-block: 1.25rem; }
+  .job .stack { gap: .5rem; }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-jobs]');
+  if (root) {
+    const controls = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-job-filter]')];
+    const jobs = [...root.querySelectorAll<HTMLElement>('[data-job]')];
+    const empty = root.querySelector<HTMLElement>('[data-jobs-empty]')!;
+    const filters = root.querySelector<HTMLElement>('.filters')!;
+    function update() {
+      for (const job of jobs) {
+        job.hidden = controls.some(control => {
+          const value = control.value.trim();
+          if (!value) return false;
+          const key = control.dataset.jobFilter ?? '';
+          return key === 'keyword'
+            ? !job.textContent?.toLowerCase().includes(value.toLowerCase())
+            : job.dataset[key] !== value;
+        });
+      }
+      empty.hidden = jobs.some(job => !job.hidden);
+    }
+    filters.hidden = false;
+    filters.addEventListener('input', update);
+    update();
+  }
+</script>

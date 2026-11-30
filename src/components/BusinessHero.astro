@@ -1,0 +1,42 @@
+---
+import BusinessArtwork, { type Artwork } from './BusinessArtwork.astro';
+interface Props { title: string; intro?: string; artwork: Artwork }
+const { title, intro, artwork } = Astro.props;
+---
+<section class="business-hero">
+  <div class="wrap business-hero-inner">
+    <div class="business-hero-copy stack">
+      <h1>{title}</h1>
+      {intro && <p class="lead">{intro}</p>}
+    </div>
+    <BusinessArtwork {artwork} />
+  </div>
+</section>
+<style>
+  .business-hero {
+    background: transparent;
+    color: var(--ink);
+  }
+  .business-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+    align-items: center;
+    gap: clamp(1.3rem, 4vw, 4rem);
+    min-height: clamp(26rem, 41vw, 43rem);
+    padding-block: clamp(2rem, 4.6vw, 5rem);
+  }
+  .business-hero-copy { gap: clamp(1rem, 2vw, 2.2rem); }
+  .business-hero h1 {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: clamp(4.5rem, 9.65vw, 11.7rem);
+    letter-spacing: -.065em;
+    line-height: .93;
+  }
+  .business-hero .lead { font-size: clamp(1.1rem, 1.85vw, 1.65rem); max-width: 29ch; }
+  @media (max-width: 720px) {
+    .business-hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: .85rem; padding-block: clamp(2.3rem, 7vw, 4.25rem) 1rem; }
+    .business-hero h1 { font-size: clamp(3.75rem, 13vw, 6.6rem); }
+    .business-hero-inner :global(.business-art) { justify-self: end; width: min(100%, 28rem); }
+  }
+</style>

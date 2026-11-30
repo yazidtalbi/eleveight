@@ -1,0 +1,113 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import FramedMedia from '../../components/FramedMedia.astro';
+import Action from '../../components/Action.astro';
+import EditorialCard from '../../components/EditorialCard.astro';
+import { articleHref, caseHref, getArticles, getCases, getDirectory } from '../../lib/content';
+const articles = getArticles();
+const featured = articles.find(item => item.slug === 'successful-sap-rollout-team');
+const entries = [
+  ...articles.map(item => ({ title: item.title, href: articleHref(item.slug), media: item.media, category: item.kind === 'news' ? 'News' : 'Expert article', type: item.kind, topics: [item.topic] })),
+  ...getCases().map(item => ({ title: item.title, href: caseHref(item.slug), media: item.media, category: 'Case study', type: 'case', topics: item.capabilities })),
+];
+---
+<Base>
+  <PageHero title="Insights" intro="Articles by our experts, client case studies and company news." />
+  <section class="wrap section stack library" aria-label="Browse insights" data-library>
+    <div class="filters" hidden>
+      <label class="field"><span>Content type</span>
+        <select data-filter="type">
+          <option value="">All types</option><option value="article">Expert articles</option><option value="case">Case studies</option><option value="news">News</option>
+        </select>
+      </label>
+      <label class="field"><span>Capability</span>
+        <select data-filter="topic"><option value="">All capabilities</option>{getDirectory('capabilities').map(item => <option value={item.slug}>{item.label}</option>)}</select>
+      </label>
+    </div>
+    {featured && <article class="split featured" data-featured>
+      <FramedMedia id={featured.media} shape="bowl" />
+      <div class="stack">
+        <span class="metadata">Featured article</span>
+        <h2>{featured.title}</h2>
+        <p class="lead">{featured.excerpt}</p>
+        <Action href={articleHref(featured.slug)} label="Read article" variant="text" />
+      </div>
+    </article>}
+    <h2 class="library-heading" id="library">Library</h2>
+    <p data-count class="help" role="status" aria-live="polite" hidden></p>
+    <div class="editorial-grid">
+      {entries.map(item => <div data-entry data-type={item.type} data-topics={item.topics.join(' ')} data-href={item.href}>
+        <EditorialCard {...item} />
+      </div>)}
+    </div>
+    <p data-empty hidden={entries.length > 0}>No insights match these filters.</p>
+    <button class="action action-outline" type="button" data-more hidden>Load more</button>
+  </section>
+</Base>
+<style>
+  .library { padding-top: 0; }
+  .featured { padding-block: clamp(1rem, 4vw, 4rem); }
+  .featured h2 { font-size: clamp(2.6rem, 5.1vw, 5.4rem); }
+  .library-heading { font-size: clamp(2.5rem, 4vw, 4rem); }
+</style>
+<script>
+  const library = document.querySelector<HTMLElement>('[data-library]');
+  if (library) {
+    const filters = library.querySelector<HTMLElement>('.filters')!;
+    const type = library.querySelector<HTMLSelectElement>('[data-filter="type"]')!;
+    const topic = library.querySelector<HTMLSelectElement>('[data-filter="topic"]')!;
+    const featured = library.querySelector<HTMLElement>('[data-featured]');
+    const featuredHref = featured?.querySelector('a')?.getAttribute('href');
+    const entries = [...library.querySelectorAll<HTMLElement>('[data-entry]')];
+    const more = library.querySelector<HTMLButtonElement>('[data-more]')!;
+    const empty = library.querySelector<HTMLElement>('[data-empty]')!;
+    const count = library.querySelector<HTMLElement>('[data-count]')!;
+    const pageSize = 3;
+    let limit = pageSize;
+    function update() {
+      const filtering = Boolean(type.value || topic.value);
+      if (featured) featured.hidden = filtering;
+      let matches = 0;
+      for (const entry of entries) {
+        const matching = (!type.value || entry.dataset.type === type.value) &&
+          (!topic.value || entry.dataset.topics?.split(' ').includes(topic.value)) &&
+          (filtering || entry.dataset.href !== featuredHref);
+        if (matching) matches++;
+        entry.hidden = !matching || matches > limit;
+      }
+      more.hidden = matches <= limit;
+      empty.hidden = matches !== 0;
+      count.hidden = matches === 0;
+      count.textContent = matches ? `Showing ${Math.min(matches, limit)} of ${matches}` : '';
+    }
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      type.value = params.get('type') ?? '';
+      topic.value = params.get('topic') ?? '';
+      if (type.selectedIndex < 0) type.selectedIndex = 0;
+      if (topic.selectedIndex < 0) topic.selectedIndex = 0;
+      limit = pageSize;
+      update();
+    }
+    filters.hidden = false;
+    filters.addEventListener('change', () => {
+      const url = new URL(location.href);
+      for (const [key, value] of [['type', type.value], ['topic', topic.value]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.pushState(null, '', url);
+      limit = pageSize;
+      update();
+    });
+    more.addEventListener('click', () => {
+      const previousLimit = limit;
+      limit += pageSize;
+      update();
+      if (more.hidden) entries.filter(entry => !entry.hidden)[previousLimit]?.querySelector('a')?.focus();
+    });
+    addEventListener('popstate', restore);
+    restore();
+  }
+</script>

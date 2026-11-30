@@ -1,0 +1,13 @@
+---
+import FramedMedia from './FramedMedia.astro';
+interface Props { title: string; intro?: string; media?: string; class?: string; imageFirst?: boolean }
+const { title, intro, media, class: classes, imageFirst } = Astro.props;
+---
+<section class:list={['wrap', 'page-hero', classes, { 'page-hero-media': media, 'page-hero-image-first': imageFirst, 'page-hero-text': !media }]}>
+  <div class="stack hero-intro">
+    <h1>{title}</h1>
+    {intro && <p class="lead">{intro}</p>}
+    <slot />
+  </div>
+  {media && <FramedMedia id={media} shape={imageFirst ? 'bowl' : 'arch'} class="hero-image" eager />}
+</section>

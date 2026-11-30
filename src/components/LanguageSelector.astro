@@ -1,0 +1,42 @@
+---
+import type { Locale } from '../content/models';
+const { locale, landing } = Astro.props as { locale: Locale; landing: boolean };
+---
+<details class="language-selector">
+  <summary aria-label={locale === 'fr' ? 'FR, langue française' : 'EN, English language'}>
+    <span>{locale === 'fr' ? 'FR' : 'EN'}</span>
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none">
+      <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.2" />
+    </svg>
+  </summary>
+  <div class="language-options">
+    {locale === 'en'
+      ? <span aria-current="true" lang="en">English</span>
+      : <a href="/" lang="en" hreflang="en">English</a>}
+    {locale === 'fr'
+      ? <span aria-current="true" lang="fr">Français</span>
+      : <a href="/fr" lang="fr" hreflang="fr">{landing ? 'Français' : 'Accueil en français'}</a>}
+  </div>
+</details>
+<style>
+  .language-selector { position: relative; flex: none; }
+  summary { display: flex; gap: .35rem; align-items: center; min-height: 44px; padding-inline: .2rem; cursor: pointer; list-style: none; font-size: .92rem; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary svg { rotate: 180deg; }
+  .language-options { position: absolute; z-index: 2; inset: calc(100% + .2rem) 0 auto auto; display: grid; min-width: max-content; background: var(--navy); border: 1px solid var(--line); padding: .35rem; }
+  .language-options > * { display: block; padding: .55rem .8rem; text-decoration: none; }
+  .language-options span { color: var(--accent); }
+</style>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.language-selector');
+  document.addEventListener('click', event => {
+    if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+  menu?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      event.stopPropagation();
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+</script>

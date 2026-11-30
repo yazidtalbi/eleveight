@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Action from '../components/Action.astro';
+---
+<Base seo={{title: 'Page not found', description: 'Find your way back to Eleveight.'}} noindex>
+  <PageHero title="Page not found" intro="The page you’re looking for may have moved.">
+    <Action href="/" label="Back to home" />
+  </PageHero>
+</Base>

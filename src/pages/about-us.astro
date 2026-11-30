@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import FramedMedia from '../components/FramedMedia.astro';
+import Metrics from '../components/Metrics.astro';
+import CTA from '../components/CTA.astro';
+import { site, statistics } from '../content/site';
+import { getTeam } from '../lib/content';
+const people = getTeam();
+const values = [
+  ['Impact', 'Build long-term relationships through trust and results.'],
+  ['Excellence', 'Take responsibility for the quality of what we deliver.'],
+  ['People first', 'Attract, develop and retain talent.'],
+  ['Integrity', 'Follow through on our commitments and own our decisions.'],
+];
+---
+<Base>
+  <PageHero title="About Eleveight" intro="Eleveight is a technology consulting and talent firm working with companies on transformation projects from Paris and Casablanca." media="about-hero" imageFirst />
+  <section class="wrap section split about-story">
+    <div class="stack">
+      <h2 id="origins">Origins</h2>
+      <p class="lead">Eleveight brings together experience in technology consulting and specialist recruitment. Omar Lahbabi and Zine Megzari founded the company to help businesses find the people and expertise they need for transformation projects.</p>
+    </div>
+    <div class="rows">
+      <div class="row"><h3>Founding</h3><p>Eleveight is established by Omar Lahbabi and Zine Megzari.</p></div>
+      <div class="row"><h3>Casablanca</h3><p>The Casablanca office opens.</p></div>
+    </div>
+    <Metrics items={statistics} />
+  </section>
+  <section class="wrap section about-purpose">
+    <div class="purpose">
+      <div class="stack"><h2 id="mission">Mission</h2><p class="lead">Connect businesses with technology talent and help their teams deliver measurable results.</p></div>
+      <div class="stack"><h2 id="vision">Vision</h2><p class="lead">Be a long-term partner to businesses undertaking technology-led transformation.</p></div>
+    </div>
+    <div class="rows">{values.map(([title, text]) => <div class="row"><h3>{title}</h3><p>{text}</p></div>)}</div>
+  </section>
+  {people.length > 0 && <section class="wrap section stack">
+    <h2 id="leadership">Leadership</h2>
+    <div class="people">{people.map(person => <article class="stack">
+      {person.media && <FramedMedia id={person.media} class="portrait-frame" shape="bowl" />}
+      <h3>{person.name}</h3><p>{person.role}</p>{person.bio && <p>{person.bio}</p>}
+    </article>)}</div>
+  </section>}
+  <section class="wrap section stack">
+    <h2 id="offices">Offices</h2>
+    <div class="offices">
+      {site.offices.map(office => <article class="stack"><FramedMedia id={office.media} /><h3>{office.city}</h3><p>{office.address ?? office.country}</p></article>)}
+    </div>
+    <div class="rows responsibility">
+      <div class="row"><h3>Diversity and inclusion</h3><a href="/diversity-and-inclusion">Read about diversity and inclusion</a></div>
+      <div class="row"><h3>Responsibility</h3><p>We bring care and accountability to the way we work with clients, consultants and colleagues.</p></div>
+    </div>
+  </section>
+  <CTA title="Company news" link={{ label: 'Eleveight on LinkedIn', href: site.contact.linkedIn }} />
+</Base>
+<style>
+  .about-story { align-items: start; }
+  .about-purpose { display: grid; gap: 2rem; }
+  .purpose, .offices, .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 4rem); }
+  .purpose { padding: clamp(1.5rem, 4vw, 4rem); background: var(--surface); }
+  .people { max-width: 66rem; }
+  .people :global(.portrait-frame) { --frame-ratio: 1.18; }
+  .people article, .offices article { gap: .75rem; }
+  .responsibility { margin-top: 1.8rem; }
+  @media (max-width: 600px) { .purpose { grid-template-columns: 1fr; } }
+  @media (max-width: 375px) { .offices, .people { grid-template-columns: 1fr; } }
+</style>

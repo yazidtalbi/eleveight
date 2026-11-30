@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import PageSections from '../components/PageSections.astro';
+import { directoryPages } from '../content/pages';
+const page = directoryPages.services;
+---
+<Base seo={page.seo}>
+  <div class="business-page business-page-services">
+    <PageSections sections={page.sections} heroArtwork="services" />
+  </div>
+</Base>

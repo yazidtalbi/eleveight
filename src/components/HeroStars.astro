@@ -1,0 +1,58 @@
+---
+interface Props { twinkle?: boolean }
+const { twinkle = false } = Astro.props;
+
+// A repeatable scatter keeps the decorative artwork stable between builds.
+let seed = 1717;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const stars = Array.from({ length: 136 }, (_, index) => ({
+  x: (index % 17 + random()) * (1440 / 17),
+  y: (Math.floor(index / 17) + random()) * 100,
+  radius: 0.35 + random() ** 2 * 1.3,
+  opacity: 0.15 + random() ** 2 * 0.53,
+  sparkle: index % 17 === 9 && index % 2 === 0,
+}));
+---
+<svg class:list={['hero-stars', { 'hero-stars-twinkle': twinkle }]} aria-hidden="true" focusable="false" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" fill="#badbff">
+  {stars.map(({ x, y, radius, opacity, sparkle }) => sparkle
+    ? <path d={`M${x - 2.6} ${y}h5.2M${x} ${y - 2.6}v5.2`} stroke="currentColor" stroke-width=".7" {opacity} />
+    : <circle cx={x} cy={y} r={radius} {opacity} />)}
+</svg>
+<style>
+  .hero-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: #d1e8ff;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 0 75%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-stars-twinkle :is(path, circle:nth-child(7n + 2)) {
+      --star-drift-x: 9px;
+      --star-drift-y: -5px;
+      animation: star-twinkle 7.5s ease-in-out infinite;
+      animation-delay: -2s;
+    }
+    .hero-stars-twinkle :is(path, circle:nth-child(7n + 2)):nth-child(3n) {
+      --star-drift-x: -11px;
+      --star-drift-y: -7px;
+      animation-duration: 9s;
+      animation-delay: -5s;
+    }
+    .hero-stars-twinkle :is(path, circle:nth-child(7n + 2)):nth-child(3n + 1) {
+      --star-drift-x: 5px;
+      --star-drift-y: 8px;
+      animation-duration: 6.5s;
+      animation-delay: -3s;
+    }
+  }
+  @keyframes star-twinkle {
+    0%, 100% { fill-opacity: .65; stroke-opacity: .65; transform: translate(0, 0); }
+    50% { fill-opacity: 1; stroke-opacity: 1; transform: translate(var(--star-drift-x), var(--star-drift-y)); }
+  }
+</style>
