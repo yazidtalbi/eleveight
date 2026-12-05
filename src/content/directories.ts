@@ -2,18 +2,24 @@ import type { Entry } from './models';
 
 type Pair = [string, string];
 const rows = (title: string, items: Pair[]) => ({ title, items: items.map(([title, text]) => ({ title, text })) });
+const descriptor = 'Short description goes here';
+const details = (title: string, items: [title: string, text: string, summary?: string][]) => ({
+  title,
+  layout: 'details' as const,
+  items: items.map(([title, text, summary = descriptor]) => ({ title, text, summary })),
+});
 
 export const services: Entry[] = [
   {
     slug: 'staffing', label: 'Staffing Solutions', heading: 'Hire specialists',
     intro: 'Recruitment for key and leadership roles, and placement of permanent or contract experts who integrate smoothly into your teams.', media: 'staffing',
     sections: [
-      rows('Recruitment', [
+      details('Specialist', [
         ['Talent matching', 'Profiles aligned with your skills needs, your culture and your ways of working.'],
         ['Key roles and leadership', 'Targeted search for critical positions, from sourcing to onboarding.'],
         ['Flexible placement', 'Permanent or contract experts, with follow-up after they join your teams.'],
       ]),
-      rows('Engagement', [
+      details('Project Scope', [
         ['For', 'Teams that need one or several experts quickly, or a key hire.'],
         ['Included', 'A vetted shortlist, flexible placement and follow-up after onboarding.'],
       ]),
@@ -24,12 +30,12 @@ export const services: Entry[] = [
     slug: 'consulting', label: 'Consulting', heading: 'Plan your next move',
     intro: 'Expert advice on your tech projects across our six areas of expertise, to align technology choices with business goals.', media: 'consulting',
     sections: [
-      rows('Advisory', [
+      details('Project Scope', [
         ['Strategy and roadmap', 'Fact-based analysis to set priorities, identify opportunities and reduce risk.'],
         ['Architecture and transformation', 'Options assessed against your context, systems and constraints.'],
         ['Impact tracking', 'Clear indicators and regular reporting to measure progress against your goals.'],
       ]),
-      rows('Engagement', [
+      details('Specialist', [
         ['For', 'Leaders preparing or steering a transformation.'],
         ['Included', 'Clear recommendations and a roadmap you can act on.'],
       ]),
@@ -39,12 +45,12 @@ export const services: Entry[] = [
     slug: 'solutions', label: 'Solutions', heading: 'Build a delivery team',
     intro: 'Team-as-a-service, blended teams and end-to-end project delivery, from scoping to go-live.', media: 'delivery',
     sections: [
-      rows('Delivery models', [
+      details('Project Scope', [
         ['Team-as-a-service', 'On-demand teams that integrate into your workflows and scale with your project.'],
         ['Blended teams', 'Your experts and ours working as one team, with knowledge shared along the way.'],
         ['End-to-end delivery', 'One framework from scoping to go-live, with milestones kept on track.'],
       ]),
-      rows('Engagement', [
+      details('Specialist', [
         ['For', 'Projects you want to staff or hand over entirely.'],
         ['Included', 'A dedicated team, a structured framework and agreed milestones.'],
       ]),
@@ -60,21 +66,18 @@ export const process: Pair[] = [
   ['Follow up', 'Regular check-ins with you and our consultants throughout the mission.'],
 ];
 
-export const comparison = [
-  { slug: 'staffing', fit: 'Adding experts or hiring for key roles', lead: 'You' },
-  { slug: 'consulting', fit: 'Defining the right strategy', lead: 'Shared' },
-  { slug: 'solutions', fit: 'A project delivered for you', lead: 'Eleveight' },
-];
-
-type Capability = Omit<Entry, 'sections' | 'media'> & { focus?: string; strengths: Pair[]; deliver: string[]; profiles: string[] };
+type Description = string | [title: string, summary: string];
+type Capability = Omit<Entry, 'sections' | 'media'> & { focus?: string; strengths: Pair[]; deliver: Description[]; profiles: Description[] };
+const capabilityDetails = (title: string, items: Description[]) =>
+  details(title, items.map(item => typeof item === 'string' ? [item, ''] : [item[0], '', item[1]]));
 function capability({ focus = '', strengths, deliver, profiles, ...entry }: Capability): Entry {
   return {
     ...entry,
     media: entry.slug,
     sections: [
       rows(focus, strengths),
-      { title: 'Project scope', items: deliver.map(text => ({ text })) },
-      { title: 'Specialists', items: profiles.map(text => ({ text })) },
+      capabilityDetails('Specialist', profiles),
+      capabilityDetails('Project Scope', deliver),
     ].filter(section => section.items.length),
   };
 }
@@ -91,7 +94,6 @@ export const capabilities = [
     ],
     deliver: ['Digital transformation programmes', 'Project management, from planning to delivery', 'Recruitment for key transformation roles'],
     profiles: ['Project managers', 'Change and transformation consultants'],
-    services: ['staffing', 'consulting', 'solutions'],
   }),
   capability({
     slug: 'business-applications', label: 'Business Applications',
@@ -105,7 +107,6 @@ export const capabilities = [
     deliver: ['SAP S/4HANA scoping, core model design and roll-outs', 'ERP and CRM deployments', 'SAP service centre support'],
     profiles: ['SAP functional consultants in SD, MM, WM, FICO and APO', 'SAP integration and BI consultants', 'SAP team leads and project managers', 'Microsoft Dynamics, Salesforce and ServiceNow consultants'],
     cases: ['bollore-logistics', 'cepsa', 'gerdau', 'econocom'],
-    services: ['staffing', 'consulting', 'solutions'],
     related: ['successful-sap-rollout-team'],
   }),
   capability({
@@ -119,7 +120,6 @@ export const capabilities = [
     ],
     deliver: ['Design and implementation of architectural frameworks', 'Impact tracking and reporting'],
     profiles: ['Architecture and strategy consultants'],
-    services: ['staffing', 'consulting'],
   }),
   capability({
     slug: 'data-ai', label: 'Data & AI',
@@ -132,7 +132,6 @@ export const capabilities = [
     ],
     deliver: ['Data platforms, including project performance platforms', 'Process optimisation using data', 'AI-powered insights'],
     profiles: ['Data and AI consultants'],
-    services: ['staffing', 'consulting', 'solutions'],
   }),
   capability({
     slug: 'cloud-technology', label: 'Cloud & Technology',
@@ -145,13 +144,14 @@ export const capabilities = [
     ],
     deliver: ['Infrastructure optimisation', 'Cloud operations', 'Scalable and secure infrastructure'],
     profiles: ['Infrastructure and cloud consultants'],
-    services: ['staffing', 'consulting', 'solutions'],
   }),
   capability({
     slug: 'cybersecurity-risk', label: 'Cybersecurity & Risk',
     heading: 'Security and risk',
     intro: 'Talk to us about the security and risk priorities of your technology project.',
-    strengths: [], deliver: [], profiles: [], services: ['consulting'],
+    strengths: [],
+    deliver: ['Security and risk priorities'],
+    profiles: ['Cybersecurity and risk consultants'],
   }),
 ];
 
@@ -195,7 +195,7 @@ export const industries = [
       ['Modernising core systems', 'Legacy core banking platforms present integration risks and slow the use of data and AI.'],
       ['Preparing for AI disruption', 'Assess how AI may change banking operations and where to build the skills to respond.'],
     ],
-    capabilities: ['business-applications', 'change-transformation', 'architecture-strategy'],
+    capabilities: ['business-applications', 'change-transformation', 'architecture-strategy', 'cybersecurity-risk'],
   }),
   industry({
     slug: 'public-sector', label: 'Public Sector', heading: 'Public services',

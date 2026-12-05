@@ -21,10 +21,9 @@ export type Entry = {
   heading: string;
   intro: string;
   media: string;
-  sections: { title: string; items: { title?: string; text: string }[] }[];
+  sections: { title: string; layout?: 'details'; items: { title?: string; text: string; summary?: string }[] }[];
   cases?: string[];
   capabilities?: string[];
-  services?: string[];
   related?: string[];
   contactLabel?: string;
 };

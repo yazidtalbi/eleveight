@@ -10,6 +10,7 @@ export default defineConfig({
     optimizeDeps: {
       include: [
         'gsap',
+        'lenis',
         'three',
         'three/addons/loaders/SVGLoader.js',
         'three/addons/utils/BufferGeometryUtils.js',

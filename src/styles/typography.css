@@ -1,3 +1,14 @@
+@import '@fontsource/eb-garamond/latin-400.css';
+
+@font-face {
+  font-family: 'Adobe Garamond Local';
+  src: local('Adobe Garamond Pro Regular'), local('AGaramondPro-Regular'),
+       local('Adobe Garamond Regular'), local('AGaramond-Regular');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'DM Sans';
   src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');

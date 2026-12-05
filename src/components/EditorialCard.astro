@@ -4,7 +4,7 @@ interface Props { title: string; href: string; media: string; category?: string;
 const { title, href, media, category, excerpt } = Astro.props;
 const isCase = category === 'Case study';
 ---
-<a {href} class:list={['editorial-card', { 'editorial-card-case': isCase }]}>
+<a {href} class:list={['editorial-card', 'image-zoom', { 'editorial-card-case': isCase }]}>
   <FramedMedia id={media} class="editorial-card-media" shape={isCase ? 'bowl' : 'arch'} />
   <div class="editorial-card-copy">
     {category && <span class="metadata">{category}</span>}
@@ -17,11 +17,12 @@ const isCase = category === 'Case study';
     --frame-surface: var(--soft);
     height: 100%;
     gap: 0;
-    background: var(--frame-surface);
-    color: var(--navy);
+    background: var(--navy);
+    color: var(--ink);
+    border: 1px solid var(--line);
   }
   .editorial-card-case { --frame-surface: var(--ink); }
   .editorial-card-copy { display: grid; gap: .7rem; padding: clamp(1rem, 2.25vw, 2.2rem); }
-  .editorial-card-copy .metadata, .editorial-card-copy p { color: #284461; }
+  .editorial-card-copy h3 { font-size: var(--heading-card); }
   .editorial-card:hover h3, .editorial-card:focus-visible h3 { text-decoration: underline; text-underline-offset: .12em; }
 </style>

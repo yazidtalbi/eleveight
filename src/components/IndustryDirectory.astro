@@ -1,10 +1,12 @@
 ---
 import Action from './Action.astro';
-import Arrow from './Arrow.astro';
+import CaseCarousel from './CaseCarousel.astro';
+import CTA from './CTA.astro';
+import RelatedDirectory from './RelatedDirectory.astro';
 import BusinessHero from './BusinessHero.astro';
 import FramedMedia from './FramedMedia.astro';
 import Tabs from './Tabs.astro';
-import { caseHref, getCase, getDirectory, tabLink } from '../lib/content';
+import { getCase, getDirectory } from '../lib/content';
 
 const sectors = getDirectory('industries');
 const capabilities = getDirectory('capabilities');
@@ -41,59 +43,20 @@ const contact = '/contact?type=client';
               </div>
             </section>
           ))}
-          {cases.length > 0 && (
-            <section class="sector-section sector-work">
-              <div class="wrap sector-work-layout">
-                <h3>Case studies</h3>
-                <ul class="sector-cases">
-                  {cases.map(item => (
-                    <li>
-                      <a href={caseHref(item.slug)} class="sector-case">
-                        <div class="stack"><h4>{item.title}</h4><p>{item.intro}</p></div>
-                        <Arrow direction="diagonal" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          )}
-          {expertise.length > 0 && (
-            <section class="wrap sector-section sector-expertise">
-              <h3>Related expertise</h3>
-              <ul class="expertise-cards">
-                {expertise.map(item => (
-                  <li>
-                    <a class="expertise-card" href={tabLink('capabilities', item.slug)}>
-                      <Arrow direction="diagonal" />
-                      <h4>{item.label}</h4>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <div class="sector-carousel"><CaseCarousel items={cases} nested /></div>
+          <div class="sector-related"><RelatedDirectory title="Related expertise" kind="capabilities" items={expertise} /></div>
         </section>
       );
     })}
   </Tabs>
 
-  <section class="industry-close">
-    <div class="wrap industry-close-inner">
-      <h2>Build what’s next for your sector.</h2>
-      <Action href={contact} label="Contact us" />
-    </div>
-  </section>
+  <CTA gradient title="Build what’s next for your sector." link={{ label: 'xxx', href: contact }} />
 </div>
 
 <style>
   .industry-page {
-    --industry-space: clamp(4rem, 7.7vw, 8.8rem);
+    --industry-space: var(--space);
     --directory-background: var(--surface);
-  }
-  .industry-page :is(h2, h3, h4) {
-    font-family: var(--sans);
-    font-weight: 300;
   }
   .sector-panel { padding-block: clamp(3rem, 6vw, 7rem) var(--industry-space); scroll-margin-top: 3.8rem; }
   .sector-intro {
@@ -104,12 +67,12 @@ const contact = '/contact?type=client';
   }
   .sector-copy { display: grid; justify-items: start; gap: clamp(.7rem, 1.45vw, 1.4rem); }
   .sector-label { color: var(--accent); font-size: .9rem; letter-spacing: .035em; }
-  .sector-copy h2 { font-size: clamp(2.9rem, 5.45vw, 6.25rem); line-height: 1.01; letter-spacing: -.045em; text-wrap: pretty; }
+  .sector-copy h2 { font-size: var(--heading-section); line-height: 1.01; text-wrap: pretty; }
   .sector-copy .lead { max-width: 33ch; }
   .sector-intro :global(.sector-panorama) { --frame-ratio: 2; --frame-photo-width: 85%; --frame-photo-height: 92%; }
 
   .sector-section { margin-block-start: var(--industry-space); }
-  .sector-section h3 { font-size: clamp(2rem, 3.25vw, 3.9rem); letter-spacing: -.035em; }
+  .sector-section h3 { font-size: var(--heading-section); }
   .priority-list { margin-block-start: clamp(1rem, 2.25vw, 2.1rem); border-block-end: 1px solid var(--line); }
   .priority-row:nth-child(even) { background: var(--directory-background); }
   .priority-row {
@@ -120,70 +83,16 @@ const contact = '/contact?type=client';
     padding: clamp(1.5rem, 3.65vw, 3.65rem) clamp(1rem, 3.3vw, 3.25rem);
     border-block-start: 1px solid var(--line);
   }
-  .priority-row h4, .sector-case h4, .expertise-card h4 {
+  .priority-row h4 {
     margin: 0;
     line-height: 1.1;
     text-wrap: pretty;
   }
-  .priority-row h4 { max-width: 23ch; font-size: clamp(2rem, 3.8vw, 4.3rem); letter-spacing: -.035em; }
+  .priority-row h4 { max-width: 23ch; font-size: var(--heading-card); }
   .priority-row p { max-width: 36ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
 
-  .sector-work { background: var(--surface); padding-block: clamp(2.5rem, 5vw, 5rem); }
-  .sector-work-layout { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); gap: clamp(1rem, 4vw, 4rem); }
-  .sector-cases, .expertise-cards { list-style: none; padding: 0; margin: 0; }
-  .sector-case {
-    display: flex;
-    justify-content: space-between;
-    align-items: start;
-    gap: 1rem;
-    padding-block: 1.15rem;
-    text-decoration: none;
-    border-block-start: 1px solid var(--line);
-  }
-  .sector-case .stack { gap: .35rem; }
-  .sector-case h4 { font-size: clamp(1.55rem, 2.45vw, 2.65rem); }
-  .sector-case :global(.arrow), .expertise-card :global(.arrow) { color: var(--accent); }
-
-  .expertise-cards {
-    display: grid;
-    grid-template-columns: minmax(0, 1.18fr) repeat(2, minmax(0, 1fr));
-    gap: clamp(.6rem, 1.5vw, 1.5rem);
-    margin-block-start: clamp(1.3rem, 3vw, 2.75rem);
-  }
-  .expertise-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    height: 100%;
-    min-height: clamp(9.5rem, 15vw, 15.5rem);
-    padding: clamp(1rem, 2.25vw, 2.25rem);
-    border-block-start: 1px solid var(--line);
-    background: var(--soft);
-    color: var(--navy);
-    text-decoration: none;
-    transition: color .22s ease, background-color .22s ease, border-color .22s ease;
-  }
-  .expertise-cards li:nth-child(2) { margin-block-start: clamp(1rem, 3vw, 3.4rem); }
-  .expertise-cards li:nth-child(3) { margin-block-start: clamp(2rem, 6vw, 6.8rem); }
-  .expertise-cards li:nth-child(even) .expertise-card { background: var(--ink); }
-  .expertise-card :global(.arrow) { align-self: end; width: 1.45rem; height: 1.45rem; color: var(--navy); }
-  .expertise-card h4 { font-size: clamp(1.55rem, 2.55vw, 3rem); letter-spacing: -.028em; }
-  .expertise-cards li .expertise-card:hover, .expertise-cards li .expertise-card:focus-visible { background: var(--surface); color: var(--ink); border-color: var(--accent); }
-  .expertise-card:hover :global(.arrow), .expertise-card:focus-visible :global(.arrow) { color: var(--accent); transform: translate(.12rem, -.12rem); }
-
-  .industry-close { background: var(--surface); padding-block: clamp(3.25rem, 7vw, 7.5rem); }
-  .industry-close-inner { display: flex; justify-content: space-between; align-items: center; gap: 1.8rem; }
-  .industry-close-inner h2 { font-size: clamp(2.7rem, 6.25vw, 7.25rem); line-height: 1.01; max-width: 15ch; letter-spacing: -.045em; }
-  .industry-close-inner :global(.action) { flex: none; }
-
+  .sector-carousel:has(:global(.cases)), .sector-related:has(:global(.related-directory)) { margin-block-start: var(--industry-space); }
   @media (max-width: 740px) {
-    .sector-intro, .priority-row, .sector-work-layout { grid-template-columns: minmax(0, 1fr); }
-    .sector-work-layout { gap: 1.4rem; }
-    .expertise-cards { grid-template-columns: minmax(0, 1fr); }
-    .expertise-cards li:nth-child(n) { margin-block-start: 0; }
-    .expertise-card { display: flex; flex-direction: row-reverse; align-items: center; min-height: 5.75rem; }
-    .expertise-card :global(.arrow) { align-self: auto; }
-    .industry-close-inner { align-items: flex-start; flex-direction: column; }
+    .sector-intro, .priority-row { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

@@ -12,6 +12,7 @@ const clientLogos: { name: string; status: Publication; src?: string; width?: nu
 export const site = {
   name: 'Eleveight',
   locale: 'en',
+  recruitment: 'https://recruiterflow.com/Eleveight/jobs',
   brand: {
     logo: { src: '/brand/eleveight-logo.png', width: 300, height: 103 },
     social: '/brand/social.jpg',

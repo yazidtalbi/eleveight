@@ -12,6 +12,7 @@ interface Props { seo?: SEO; breadcrumbs?: Link[]; noindex?: boolean; schema?: o
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const locale = getLocale(path);
 const landing = path === '/' || path === '/fr';
+const adobeFontsProjectId = import.meta.env.PUBLIC_ADOBE_FONTS_PROJECT_ID;
 const { seo = pageSEO[path], breadcrumbs, noindex, schema = [] } = Astro.props;
 const title = path === '/' ? seo.title : `${seo.title} | ${site.name}`;
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
@@ -33,8 +34,9 @@ if (Astro.site && path === '/') data.push({
 <html lang={locale}>
   <head>
     <meta charset="utf-8" />
+    {adobeFontsProjectId && <link rel="stylesheet" href={`https://use.typekit.net/${adobeFontsProjectId}.css`} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#051630" />
+    <meta name="theme-color" content="#020618" />
     <title>{title}</title>
     <meta name="description" content={seo.description} />
     {(noindex || previewContent) && <meta name="robots" content="noindex, follow" />}
@@ -69,7 +71,8 @@ if (Astro.site && path === '/') data.push({
 
   const scroll = new Lenis({
     autoRaf: true,
-    lerp: 0.12,
+    smoothWheel: true,
+    lerp: 0.09,
     stopInertiaOnNavigate: true,
     prevent: node => node.matches(
       '.business-submenu, .tab-list, textarea, #site-navigation.is-open',

@@ -1,11 +1,14 @@
 ---
 import { site } from '../content/site';
 import { previewContent } from '../lib/content';
+import type { Locale } from '../content/models';
+interface Props { locale?: Locale; compact?: boolean }
 const fr = Astro.props.locale === 'fr';
+const { compact = false } = Astro.props;
 const logos = site.logos.filter(logo => previewContent || (logo.status === 'approved' && logo.src));
 ---
-{logos.length > 0 && <section class="logo-strip" aria-label={fr ? 'Nos clients' : 'Clients'} data-logo-strip>
-  <h2>{fr ? 'Ils nous font confiance' : 'Trusted by our clients'}</h2>
+{logos.length > 0 && <section class:list={['logo-strip', { 'logo-strip-compact': compact }]} aria-label={fr ? 'Nos clients' : 'Clients'} data-logo-strip>
+  <h2>{fr ? 'Ils nous font confiance' : compact ? 'Trusted by leading organizations' : 'Trusted by our clients'}</h2>
   <div class="logo-window">
     <div class="logo-track">
       {(logos.length > 1 ? [false, true] : [false]).map(duplicate => <ul aria-hidden={duplicate ? 'true' : undefined}>
@@ -41,14 +44,15 @@ const logos = site.logos.filter(logo => previewContent || (logo.status === 'appr
   }
 </script>
 <style>
-  .logo-strip { position: relative; overflow: hidden; margin-inline: auto; width: min(calc(100% - 2 * var(--gutter)), 97rem); }
+  .logo-strip { position: relative; overflow: hidden; margin-inline: auto; width: min(calc(100% - 2 * var(--gutter)), var(--content-width)); }
   h2 {
     display: flex;
     align-items: center;
     gap: clamp(.75rem, 2vw, 1.5rem);
     margin-block-end: clamp(.75rem, 2vw, 1.5rem);
     color: var(--soft);
-    font: 400 clamp(.75rem, 1.15vw, 1rem)/1.4 var(--sans);
+    font-size: clamp(.75rem, 1.15vw, 1rem);
+    line-height: 1.4;
     text-align: center;
     text-transform: uppercase;
   }
@@ -76,7 +80,29 @@ const logos = site.logos.filter(logo => previewContent || (logo.status === 'appr
   .logo-strip:not(.is-animated) ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-width: 0; width: 100%; gap: .5rem 1.3rem; padding-inline: 0; }
   .logo-strip:not(.is-animated) li { width: auto; }
   .logo-strip:not(.is-animated) ul[aria-hidden='true'] { display: none; }
+  .logo-strip-compact {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.75rem);
+    padding-block: .75rem;
+    border-block: 1px solid var(--line);
+  }
+  .logo-strip-compact h2 {
+    margin: 0;
+    padding-inline-end: clamp(1rem, 3vw, 2.75rem);
+    border-inline-end: 1px solid var(--line);
+    color: var(--ink);
+    font: 400 .875rem/1.4 var(--sans);
+    text-transform: none;
+  }
+  .logo-strip-compact h2::before, .logo-strip-compact h2::after { content: none; }
+  .logo-strip-compact li { min-height: 2.25rem; }
+  .logo-strip-compact img { max-height: 2.25rem; max-width: min(100%, 7.75rem); opacity: .9; }
+  .logo-strip-compact button { bottom: .5rem; }
   @media (max-width: 700px) {
     .logo-strip:not(.is-animated) ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .logo-strip-compact { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+    .logo-strip-compact h2 { border: 0; padding: 0; justify-content: center; }
   }
 </style>

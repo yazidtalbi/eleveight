@@ -15,6 +15,15 @@ const entries = [
 <Base>
   <PageHero title="Insights" intro="Articles by our experts, client case studies and company news." />
   <section class="wrap section stack library" aria-label="Browse insights" data-library>
+    {featured && <article class="split featured" data-featured>
+      <FramedMedia id={featured.media} shape="bowl" />
+      <div class="stack">
+        <span class="metadata">Featured article</span>
+        <h2>{featured.title}</h2>
+        <p class="lead">{featured.excerpt}</p>
+        <Action href={articleHref(featured.slug)} label="Read article" variant="text" />
+      </div>
+    </article>}
     <div class="filters" hidden>
       <label class="field"><span>Content type</span>
         <select data-filter="type">
@@ -25,31 +34,25 @@ const entries = [
         <select data-filter="topic"><option value="">All capabilities</option>{getDirectory('capabilities').map(item => <option value={item.slug}>{item.label}</option>)}</select>
       </label>
     </div>
-    {featured && <article class="split featured" data-featured>
-      <FramedMedia id={featured.media} shape="bowl" />
-      <div class="stack">
-        <span class="metadata">Featured article</span>
-        <h2>{featured.title}</h2>
-        <p class="lead">{featured.excerpt}</p>
-        <Action href={articleHref(featured.slug)} label="Read article" variant="text" />
-      </div>
-    </article>}
-    <h2 class="library-heading" id="library">Library</h2>
     <p data-count class="help" role="status" aria-live="polite" hidden></p>
-    <div class="editorial-grid">
+    <div class="editorial-grid" id="library">
       {entries.map(item => <div data-entry data-type={item.type} data-topics={item.topics.join(' ')} data-href={item.href}>
         <EditorialCard {...item} />
       </div>)}
     </div>
     <p data-empty hidden={entries.length > 0}>No insights match these filters.</p>
-    <button class="action action-outline" type="button" data-more hidden>Load more</button>
+    <div class="library-pagination">
+      <button class="action action-outline" type="button" data-more hidden>Load more</button>
+    </div>
   </section>
 </Base>
 <style>
   .library { padding-top: 0; }
   .featured { padding-block: clamp(1rem, 4vw, 4rem); }
-  .featured h2 { font-size: clamp(2.6rem, 5.1vw, 5.4rem); }
-  .library-heading { font-size: clamp(2.5rem, 4vw, 4rem); }
+  .featured h2 { font-size: var(--heading-section); }
+  .featured :global(.framed-media) { --frame-ratio: 1.65; }
+  .library-pagination { display: grid; justify-items: center; }
+  .library-pagination button { justify-self: center; }
 </style>
 <script>
   const library = document.querySelector<HTMLElement>('[data-library]');
@@ -63,11 +66,11 @@ const entries = [
     const more = library.querySelector<HTMLButtonElement>('[data-more]')!;
     const empty = library.querySelector<HTMLElement>('[data-empty]')!;
     const count = library.querySelector<HTMLElement>('[data-count]')!;
+    const pagination = library.querySelector<HTMLElement>('.library-pagination')!;
     const pageSize = 3;
     let limit = pageSize;
     function update() {
       const filtering = Boolean(type.value || topic.value);
-      if (featured) featured.hidden = filtering;
       let matches = 0;
       for (const entry of entries) {
         const matching = (!type.value || entry.dataset.type === type.value) &&
@@ -77,6 +80,7 @@ const entries = [
         entry.hidden = !matching || matches > limit;
       }
       more.hidden = matches <= limit;
+      pagination.hidden = more.hidden;
       empty.hidden = matches !== 0;
       count.hidden = matches === 0;
       count.textContent = matches ? `Showing ${Math.min(matches, limit)} of ${matches}` : '';
@@ -101,12 +105,20 @@ const entries = [
       limit = pageSize;
       update();
     });
-    more.addEventListener('click', () => {
+    function loadMore(moveFocus: boolean) {
+      if (more.hidden) return;
       const previousLimit = limit;
       limit += pageSize;
       update();
-      if (more.hidden) entries.filter(entry => !entry.hidden)[previousLimit]?.querySelector('a')?.focus();
-    });
+      if (moveFocus) entries.filter(entry => !entry.hidden)[previousLimit]?.querySelector('a')?.focus();
+    }
+    more.addEventListener('click', () => loadMore(true));
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !more.matches(':focus')) loadMore(false);
+      });
+      observer.observe(pagination);
+    }
     addEventListener('popstate', restore);
     restore();
   }

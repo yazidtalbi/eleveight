@@ -4,29 +4,31 @@ import { caseHref } from '../lib/content';
 import Action from './Action.astro';
 import Arrow from './Arrow.astro';
 import Media from './Media.astro';
-interface Props { items: CaseStudy[]; locale?: Locale }
+interface Props { items: CaseStudy[]; locale?: Locale; nested?: boolean }
 import { caseSummariesFr } from '../content/home-fr';
-const { items, locale } = Astro.props;
+const { items, locale, nested } = Astro.props;
 const fr = locale === 'fr';
+const Heading = nested ? 'h3' : 'h2';
+const SlideHeading = nested ? 'h4' : 'h3';
 ---
-{items.length > 0 && <section class="wrap section cases" aria-label={fr ? 'Études de cas' : 'Case studies'} data-carousel>
+{items.length > 0 && <section class:list={['wrap cases', !nested && 'section']} aria-label={fr ? 'Études de cas' : 'Case studies'} data-carousel>
   <div class="cases-heading">
-    <h2>{fr ? <>Études <em>de cas</em></> : <>Case <em>studies</em></>}</h2>
-    {items.length > 1 && <div class="cases-controls" hidden>
-      <button type="button" data-step="-1" aria-label={fr ? 'Étude précédente' : 'Previous case study'}><Arrow direction="left" /></button>
-      <button type="button" data-step="1" aria-label={fr ? 'Étude suivante' : 'Next case study'}><Arrow /></button>
-    </div>}
+    <Heading>{fr ? <>Études <em>de cas</em></> : <>Case <em>studies</em></>}</Heading>
   </div>
   <div class="case-track" aria-live="polite">
-    {items.map(item => <article class="case-slide">
+    {items.map(item => <article class="case-slide image-zoom">
       <Media id={item.media} alt={fr && item.slug === 'bollore-logistics' ? 'Porte-conteneurs et grues dans un port au crépuscule' : undefined} />
       <div class="case-copy stack">
-        <h3>{fr && caseSummariesFr[item.slug] ? caseSummariesFr[item.slug].title : item.slug === 'bollore-logistics' ? 'Inside Bolloré Logistics' : item.title}</h3>
+        <SlideHeading>{fr && caseSummariesFr[item.slug] ? caseSummariesFr[item.slug].title : !nested && item.slug === 'bollore-logistics' ? 'Inside Bolloré Logistics' : item.title}</SlideHeading>
         <p>{fr && caseSummariesFr[item.slug] ? caseSummariesFr[item.slug].intro : item.slug === 'bollore-logistics' ? 'What does it take to keep freight moving across borders? Explore the people and technology behind a global logistics network.' : item.intro}</p>
         <Action href={caseHref(item.slug)} label={fr ? 'Lire en anglais' : 'Read case study'} variant="text" />
       </div>
     </article>)}
   </div>
+  {items.length > 1 && <div class="cases-controls" hidden>
+    <button type="button" data-step="-1" aria-label={fr ? 'Étude précédente' : 'Previous case study'}><Arrow direction="left" /></button>
+    <button type="button" data-step="1" aria-label={fr ? 'Étude suivante' : 'Next case study'}><Arrow /></button>
+  </div>}
 </section>}
 <script>
   for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
@@ -49,9 +51,9 @@ const fr = locale === 'fr';
   }
 </script>
 <style>
-  .cases-heading, .cases-controls { display: flex; align-items: center; gap: .65rem; }
-  .cases-heading { justify-content: space-between; margin-bottom: clamp(1.15rem, 2.5vw, 2.55rem); }
-  .cases-heading h2 { font-size: clamp(3rem, 5.1vw, 5.8rem); }
+  .cases-heading { margin-bottom: clamp(1.15rem, 2.5vw, 2.55rem); }
+  .cases-controls { display: flex; justify-content: end; gap: .65rem; margin-block-start: 1rem; }
+  .cases-heading :is(h2, h3) { font-size: var(--heading-section); }
   button { display: grid; place-content: center; width: 2.8rem; height: 2.8rem; background: transparent; border: 1px solid var(--line); }
   button:hover { color: var(--accent); border-color: var(--accent); }
   .case-slide { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
@@ -59,7 +61,7 @@ const fr = locale === 'fr';
   .case-slide[hidden] + .case-slide { margin-top: 0; }
   .case-slide :global(.media) { aspect-ratio: 1.49; height: 100%; }
   .case-copy { padding: clamp(1.15rem, 3vw, 3.4rem); align-content: center; gap: .8rem; }
-  .case-copy h3 { font: 400 clamp(1.3rem, 2.15vw, 2.25rem)/1.2 var(--sans); text-wrap: pretty; }
+  .case-copy :is(h3, h4) { margin: 0; font-size: var(--heading-card); line-height: 1.12; text-wrap: pretty; }
   @media (max-width: 650px) {
     .case-slide { grid-template-columns: 1fr; }
     .case-copy { min-height: 14.5rem; }
