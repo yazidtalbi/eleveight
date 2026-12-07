@@ -8,44 +8,68 @@ import CaseCarousel from './CaseCarousel.astro';
 import { getCases, previewContent } from '../lib/content';
 import { statistics } from '../content/site';
 import '../styles/home-expertise.css';
+import '../styles/home.css';
 import type { Locale } from '../content/models';
 
 const { locale = 'en' } = Astro.props as { locale?: Locale };
 const fr = locale === 'fr';
 const gateways = [
-  { id: 'services', label: 'Services' },
-  { id: 'capabilities', label: fr ? 'Expertises' : 'Capabilities' },
-  { id: 'industries', label: fr ? 'Secteurs' : 'Industries' },
+  {
+    id: 'services',
+    label: 'Services',
+    description: fr ? 'Recrutez des experts, préparez vos projets ou créez une équipe.' : 'Hire specialists, plan a transformation or build a delivery team.',
+  },
+  {
+    id: 'industries',
+    label: fr ? 'Secteurs' : 'Industries',
+    description: fr ? 'Nos projets en industrie, énergie, finance et services publics.' : 'Explore our work in industry, energy, finance and public services.',
+  },
+  {
+    id: 'capabilities',
+    label: fr ? 'Expertises' : 'Capabilities',
+    description: fr ? 'Explorez nos expertises en IA, cloud, sécurité et applications.' : 'Explore data, AI, cloud, security and business applications.',
+  },
 ];
 const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metric.labelFr : metric.label }));
 ---
 <div class="home">
   <section class="home-hero" aria-labelledby="home-title">
-    <img class="hero-building" src="/images/hero-building-wireframe.webp" width="1024" height="1024" alt="" fetchpriority="high" />
-    <div class="wrap hero-inner">
-      <div class="hero-copy stack">
-        <h1 id="home-title" class:list={['hero-title', { 'hero-title-fr': fr }]}><span>{fr ? 'Inspirer.' : 'Inspire.'}</span><span>{fr ? 'Construire.' : 'Build.'}</span><span class="hero-title-accent">{fr ? 'Réussir.' : 'Achieve.'}</span></h1>
-        <p>{fr ? 'Nous vous aidons à relever des défis complexes, à accélérer vos projets et à transformer la technologie en résultats durables.' : 'We help you navigate complex challenges, accelerate your projects and turn technology into lasting impact.'}</p>
-        <div class="actions">
-          <Action href="/services" label={fr ? 'Découvrir nos services' : 'Discover our services'} />
-          <Action href="/about-us" label={fr ? 'À propos' : 'About us'} variant="outline" arrow={false} />
+    <div class="hero-layout">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy stack">
+          <h1 id="home-title" class:list={['hero-title', { 'hero-title-fr': fr }]}><span>{fr ? 'Inspirer.' : 'Inspire.'}</span><span>{fr ? 'Construire.' : 'Build.'}</span><span class="hero-title-accent">{fr ? 'Réussir.' : 'Achieve.'}</span></h1>
+          <p>{fr ? 'Nous vous aidons à relever des défis complexes, à accélérer vos projets et à transformer la technologie en résultats durables.' : 'We help you navigate complex challenges, accelerate your projects and turn technology into lasting impact.'}</p>
+          <div class="actions">
+            <Action href="/services" label={fr ? 'Découvrir nos services' : 'Discover our services'} />
+            <Action href="/about-us" label={fr ? 'À propos' : 'About us'} variant="outline" arrow={false} />
+          </div>
         </div>
       </div>
-      <img class="home-symbol" src="/brand/eleveight-symbol-blue.svg" width="1188" height="1183" alt="" />
     </div>
   </section>
 
   <section class="wrap section home-expertise" id="expertise" aria-labelledby="home-expertise-title">
-    <div class="expertise-heading">
-      <h2 id="home-expertise-title">
-        {fr ? <><span>Des savoirs pour construire.</span> <em>Des expertises pour livrer.</em></> : <><span>Knowledge that builds.</span> <em>Capabilities that deliver.</em></>}
-      </h2>
+    <div class="expertise-heading-track">
+      <div class="expertise-heading">
+        <h2 id="home-expertise-title">
+          {fr ? <><span>Des savoirs pour construire.</span> <em>Des expertises pour livrer.</em></> : <><span>Knowledge that builds.</span> <em>Capabilities that deliver.</em></>}
+        </h2>
+      </div>
     </div>
     <div class="expertise-cards">
       {gateways.map(card => (
-        <a class="expertise-card" href={`/${card.id}`}>
+        <a
+          class:list={['expertise-card', `expertise-card-${card.id}`]}
+          href={`/${card.id}`}
+          aria-labelledby={`expertise-${card.id}-label`}
+          aria-describedby={`expertise-${card.id}-description`}
+        >
           <span class="expertise-card-panel" aria-hidden="true"></span>
-          <span class="expertise-card-title">{card.label}</span>
+          <span class="expertise-card-copy">
+            <span class="expertise-card-label" id={`expertise-${card.id}-label`}>{card.label}</span>
+            <span class="expertise-card-description" id={`expertise-${card.id}-description`}>{card.description}</span>
+          </span>
         </a>
       ))}
     </div>
@@ -64,16 +88,14 @@ const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metri
 
   <CaseCarousel items={getCases()} {locale} />
 
-  <section class="section home-careers" aria-labelledby="home-careers-title">
-    <div class="wrap careers-stage">
-      <a href="/join-us" class="career-image image-zoom" aria-label={fr ? 'Nous rejoindre' : 'Join us'}>
-        <Media id="home-careers" sizes="(max-width: 680px) 90vw, 100vw" alt="" />
-      </a>
-      <div class="stack">
-        <h2 id="home-careers-title">{fr ? 'Votre expertise au service de projets qui comptent.' : 'Your expertise, on projects that matter.'}</h2>
-        <p class="lead">{fr ? 'Découvrez les postes permanents et les missions freelance chez Eleveight.' : 'Explore permanent roles and freelance missions with Eleveight.'}</p>
-        <Action href="/join-us" label={fr ? 'Nous rejoindre' : 'Join us'} variant="text" />
-      </div>
+  <section class="wrap section home-careers" aria-labelledby="home-careers-title">
+    <a href="/join-us" class="career-image image-zoom" aria-label={fr ? 'Nous rejoindre' : 'Join us'}>
+      <Media id="home-careers" sizes="(max-width: 680px) 90vw, min(50vw, 60.25rem)" alt="" />
+    </a>
+    <div class="stack">
+      <h2 id="home-careers-title">{fr ? 'Votre expertise au service de projets qui comptent.' : 'Your expertise, on projects that matter.'}</h2>
+      <p class="lead">{fr ? 'Découvrez les postes permanents et les missions freelance chez Eleveight.' : 'Explore permanent roles and freelance missions with Eleveight.'}</p>
+      <Action href="/join-us" label={fr ? 'Nous rejoindre' : 'Join us'} variant="text" />
     </div>
   </section>
 
@@ -88,123 +110,3 @@ const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metri
   </section>
 
 </div>
-
-<style>
-  .home { background: var(--navy); }
-  .home-hero { position: relative; isolation: isolate; overflow: hidden; background: #070e20; }
-  .hero-building {
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 0 auto;
-    width: 78%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right 52%;
-    opacity: .14;
-    mask-image: linear-gradient(to right, transparent, #000 66%);
-  }
-  .home-hero::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 76%, var(--navy)),
-      linear-gradient(to bottom, #070e20e0, transparent 60%);
-    pointer-events: none;
-  }
-  .hero-inner {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(1rem, 2vw, 2rem);
-    min-height: clamp(38rem, 56vw, 59rem);
-    padding-block: calc(var(--header) + 2rem) clamp(3rem, 6vw, 6rem);
-  }
-  .hero-title { line-height: .93; font-size: clamp(4rem, 7.8vw, 8.25rem); }
-  .hero-title-fr { font-size: clamp(3.25rem, 6.7vw, 6.4rem); }
-  .hero-title > * { display: block; }
-  .hero-title-accent { color: var(--accent); }
-  .home-symbol {
-    width: min(100%, clamp(14rem, 37vw, 38rem));
-    filter: drop-shadow(5px 9px 9px rgb(2 6 24 / 50%));
-    aspect-ratio: 1188 / 1183;
-    justify-self: center;
-    height: auto;
-  }
-  .hero-copy { position: relative; z-index: 1; gap: clamp(1rem, 2.15vw, 2.25rem); }
-  .hero-copy p { color: var(--ink); max-width: 37ch; font-size: clamp(.9375rem, 1.15vw, 1.125rem); line-height: 1.38; }
-  .hero-copy :global(.action) { min-height: clamp(2.9rem, 4vw, 4rem); padding-inline: clamp(.9rem, 1.65vw, 1.75rem); }
-  .careers-stage { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); align-items: center; gap: clamp(1.5rem, 5vw, 6rem); }
-  .career-image :global(.media) { aspect-ratio: 1.55; }
-  @supports (animation-timeline: view()) {
-    @media (min-width: 761px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
-      .home-careers {
-        --careers-image-inset: clamp(1.25rem, 3vw, 3.25rem);
-        container-type: inline-size;
-        view-timeline-name: --careers-scroll;
-        view-timeline-inset: 0;
-        padding-block: 0;
-        min-height: 172svh;
-      }
-      .careers-stage { position: sticky; top: 0; min-height: 100svh; }
-      .career-image {
-        position: relative;
-        z-index: 1;
-        animation: careers-image-fit linear both;
-        animation-timeline: --careers-scroll;
-        animation-range: contain 0% contain 88%;
-      }
-      .career-image :global(.media) { width: 100%; max-height: 76svh; }
-      .careers-stage > .stack {
-        animation: careers-copy-reveal linear both;
-        animation-timeline: --careers-scroll;
-        animation-range: contain 88% contain 100%;
-      }
-      .careers-stage:focus-within .career-image,
-      .careers-stage:focus-within > .stack { animation: none; }
-    }
-  }
-  @keyframes careers-image-fit {
-    0%, 38% {
-      width: calc(100cqw - 2 * var(--careers-image-inset));
-      margin-inline-start: calc((min(100cqw - 2 * var(--gutter), var(--content-width)) - 100cqw) / 2 + var(--careers-image-inset));
-    }
-    to { width: 100%; margin-inline-start: 0; }
-  }
-  @keyframes careers-copy-reveal {
-    from { opacity: 0; translate: 0 .75rem; }
-    to { opacity: 1; translate: 0 0; }
-  }
-  .home-project {
-    position: relative;
-    overflow: hidden;
-    padding-block: clamp(4rem, 8vw, 9rem);
-    background: radial-gradient(ellipse 90% 115% at 50% 100%, #195c9e, var(--navy) 87%);
-    text-align: center;
-  }
-  .home-project > :global(.hero-stars) { opacity: .5; mask-image: none; }
-  :global(.home-project:has(> .logo-strip)) { padding-block-end: clamp(3.5rem, 7vw, 7rem); }
-  .home-project > :global(.logo-strip) { margin-block-start: clamp(2.75rem, 6vw, 7rem); }
-  .home-project :global(.logo-strip h2) { font-family: var(--sans); letter-spacing: normal; }
-  .home-project .wrap { position: relative; display: grid; justify-items: center; gap: clamp(1rem, 2vw, 2rem); }
-  .home-project h2 { max-width: 21ch; line-height: 1.05; }
-  .home-project :global(.action) { justify-self: center; min-height: 3.5rem; padding-inline: 1.25rem; }
-  @media (max-width: 960px) {
-    .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); }
-    .hero-building { width: 100%; }
-  }
-  @media (max-width: 680px) {
-    .careers-stage { grid-template-columns: minmax(0, 1fr); }
-    .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: calc(var(--header) + 1.4rem) 2.5rem; }
-    .hero-building { width: 100%; object-position: 60% bottom; mask-image: linear-gradient(145deg, transparent 22%, #000); }
-    .home-hero::after {
-      background: linear-gradient(to bottom, transparent 76%, var(--navy)),
-        linear-gradient(90deg, #070e20c0, #070e2026);
-    }
-    .home-symbol { position: absolute; inset: calc(var(--header) + 1.4rem) 0 auto auto; width: min(35%, 12rem); opacity: .9; }
-    .hero-title { font-size: clamp(3.3rem, 13vw, 5rem); }
-    .hero-title-fr { font-size: clamp(2.85rem, 11vw, 4.25rem); }
-    .hero-copy p { max-width: 36ch; }
-  }
-</style>
