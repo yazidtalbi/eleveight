@@ -10,14 +10,14 @@ const blocks = [
   '.cases > :is(.cases-heading, .case-track)',
   '.home-project > .wrap',
   '.directory-intro',
-  '.directory-detail',
+  '.directory-sections > .editorial-rows-layout',
   '.directory-process',
   '.sector-intro',
   '.sector-section',
   '.related-directory',
   '.contact-layout',
   '[data-library] :is(.featured, [data-entry])',
-  '.cta > .wrap',
+  '.interior-page .cta-banner',
 ].join(', ');
 
 export function initScrollReveal(main: HTMLElement) {

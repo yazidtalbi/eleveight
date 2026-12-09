@@ -14,14 +14,14 @@ export type RichBlock =
   | { type: 'paragraph' | 'heading' | 'quote'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'image'; media: string; caption?: string };
-export type Metric = { label: string; value: string; previewValue?: string; status: Publication };
+export type Metric = { id?: string; label: string; value: string; previewValue?: string; status: Publication };
 export type Entry = {
   slug: string;
   label: string;
   heading: string;
   intro: string;
   media: string;
-  sections: { title: string; layout?: 'details'; items: { title?: string; text: string; summary?: string }[] }[];
+  sections: { title: string; layout?: 'specialists' | 'scope'; items: { title?: string; text: string; summary?: string }[] }[];
   cases?: string[];
   capabilities?: string[];
   related?: string[];
@@ -47,6 +47,7 @@ export type CaseStudy = {
   client: string;
   title: string;
   intro: string;
+  writtenBy?: { name: string; role: string }[];
   sector: string;
   scope: string;
   media: string;

@@ -2,12 +2,12 @@
 import { site } from '../content/site';
 import { previewContent } from '../lib/content';
 import type { Locale } from '../content/models';
-interface Props { locale?: Locale; compact?: boolean }
+interface Props { locale?: Locale; compact?: boolean; showControls?: boolean }
 const fr = Astro.props.locale === 'fr';
-const { compact = false } = Astro.props;
+const { compact = false, showControls = true } = Astro.props;
 const logos = site.logos.filter(logo => previewContent || (logo.status === 'approved' && logo.src));
 ---
-{logos.length > 0 && <section class:list={['logo-strip', { 'logo-strip-compact': compact }]} aria-label={fr ? 'Nos clients' : 'Clients'} data-logo-strip>
+{logos.length > 0 && <section class:list={['logo-strip', { 'logo-strip-compact': compact }]} aria-label={fr ? 'Nos clients' : 'Clients'} data-logo-strip={logos.length > 1 ? '' : undefined}>
   <h2>{fr ? 'Ils nous font confiance' : compact ? 'Trusted by leading organizations' : 'Trusted by our clients'}</h2>
   <div class="logo-window">
     <div class="logo-track">
@@ -18,7 +18,7 @@ const logos = site.logos.filter(logo => previewContent || (logo.status === 'appr
       </ul>)}
     </div>
   </div>
-  {logos.length > 1 && <button type="button" hidden aria-label={fr ? 'Mettre en pause le défilement des logos' : 'Pause client logo animation'} aria-pressed="false">
+  {showControls && logos.length > 1 && <button type="button" hidden aria-label={fr ? 'Mettre en pause le défilement des logos' : 'Pause client logo animation'} aria-pressed="false">
     <svg aria-hidden="true" viewBox="0 0 18 18" width="18" height="18" fill="none">
       <path class="pause-icon" d="M7 4v10m4-10v10" stroke="currentColor" stroke-width="1.5" />
       <path class="play-icon" d="m6 4 8 5-8 5V4Z" stroke="currentColor" stroke-width="1.5" />
@@ -29,12 +29,11 @@ const logos = site.logos.filter(logo => previewContent || (logo.status === 'appr
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   for (const strip of document.querySelectorAll<HTMLElement>('[data-logo-strip]')) {
     const control = strip.querySelector('button');
-    if (!control) continue;
     const update = () => {
       strip.classList.toggle('is-animated', !preference.matches);
-      control.hidden = preference.matches;
+      if (control) control.hidden = preference.matches;
     };
-    control.addEventListener('click', () => {
+    control?.addEventListener('click', () => {
       const paused = control.getAttribute('aria-pressed') !== 'true';
       strip.classList.toggle('is-paused', paused);
       control.setAttribute('aria-pressed', String(paused));

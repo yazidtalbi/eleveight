@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Arrow from '../../../components/Arrow.astro';
+import TeamPortrait from '../../../components/TeamPortrait.astro';
+import { teamProfiles } from '../../../content/team';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = (() => teamProfiles.map(person => ({
+  params: { id: person.id },
+  props: { person },
+}))) satisfies GetStaticPaths;
+
+const { person } = Astro.props;
+const draft = person.status === 'draft';
+---
+<Base seo={{ title: person.name, description: person.role }} noindex={draft}>
+  <article class="wrap section team-profile">
+    <header class="profile-heading">
+      <a href="/about-us#leadership" class="profile-back"><Arrow direction="left" /> Back to the team</a>
+      <h1>{person.name}</h1>
+      <p class="profile-role">{person.role}</p>
+    </header>
+    <div class="profile-content">
+      <TeamPortrait id={person.media} eager sizes="(max-width: 700px) 88vw, 24rem" />
+      <section class="profile-bio" aria-labelledby="bio-heading">
+        <h2 id="bio-heading">Biography</h2>
+        {draft && <p class="profile-note">Sample name, role and biography.</p>}
+        {person.bio.map(paragraph => <p>{paragraph}</p>)}
+      </section>
+    </div>
+  </article>
+</Base>
+<style>
+  .team-profile { --team-portrait-ratio: 4 / 5; }
+  .profile-heading { margin-bottom: clamp(1.75rem, 4.5vw, 4.5rem); }
+  .profile-back { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; margin-bottom: .75rem; color: var(--soft); text-decoration: none; }
+  .profile-back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  .profile-role { color: var(--soft); font-size: clamp(1.2rem, 2.5vw, 1.75rem); margin-top: .55rem; }
+  .profile-content { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: start; gap: clamp(1.5rem, 5vw, 4.75rem); }
+  .profile-bio { background: var(--surface); border-block-start: 2px solid var(--accent); padding: clamp(1.25rem, 3.5vw, 3rem); }
+  .profile-bio h2 { font-size: clamp(1.9rem, 3.3vw, 2.75rem); }
+  .profile-bio p { max-width: 60ch; margin-top: 1rem; }
+  .profile-bio .profile-note { color: var(--soft); font-size: .875rem; margin-top: .6rem; }
+  @media (max-width: 700px) { .profile-content { grid-template-columns: minmax(0, 1fr); } }
+</style>

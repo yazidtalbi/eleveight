@@ -4,7 +4,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Media from '../../components/Media.astro';
 import RichText from '../../components/RichText.astro';
 import EditorialCard from '../../components/EditorialCard.astro';
-import CTA from '../../components/CTA.astro';
+import BannerCTA from '../../components/BannerCTA.astro';
 import { articleHref, capabilityLabel, getArticles, getCases, getTeam, caseHref, tabLink } from '../../lib/content';
 import type { Article } from '../../content/models';
 export function getStaticPaths() {
@@ -47,5 +47,5 @@ const schema = Astro.site && author && article.date && article.status === 'appro
       {related.length ? related.map(item => <EditorialCard title={item.title} href={articleHref(item.slug)} media={item.media} category="Expert article" />) : cases.map(item => <EditorialCard title={item.title} href={caseHref(item.slug)} media={item.media} category="Case study" />)}
     </div>
   </section>}
-  <CTA title="SAP projects" link={{ label: 'Explore Business Applications', href: tabLink('capabilities', 'business-applications') }} />
+  <BannerCTA id="sap-projects" title="SAP projects" link={{ label: 'Explore Business Applications', href: tabLink('capabilities', 'business-applications') }} />
 </Base>

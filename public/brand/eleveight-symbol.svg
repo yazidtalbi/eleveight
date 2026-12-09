@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 35 1188 1183">
-  <path fill="#fff" d="
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 35 1188 1183" fill="#fff">
+  <path id="eleveight-mark" d="
     M 479 455
     C 454 451 430 449 406 449
     C 197 449 30 621 30 834

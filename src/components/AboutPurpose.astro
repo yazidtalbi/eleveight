@@ -1,0 +1,40 @@
+---
+import PurposeValueIllustration from './PurposeValueIllustration.astro';
+
+const values = [
+  { title: 'Impact', text: 'Build long-term relationships through trust and results.', illustration: 'impact' },
+  { title: 'Excellence', text: 'Take responsibility for the quality of what we deliver.', illustration: 'excellence' },
+  { title: 'People first', text: 'Attract, develop and retain talent.', illustration: 'people' },
+  { title: 'Integrity', text: 'Follow through on our commitments and own our decisions.', illustration: 'integrity' },
+] as const;
+---
+<section class="about-purpose" aria-labelledby="purpose-title">
+  <div class="wrap editorial-rows-layout">
+    <h2 id="purpose-title">Mission &amp; values</h2>
+    <div class="purpose-content">
+      <p class="lead purpose-intro">We partner with businesses for the long term, connecting them with technology talent to help their teams deliver measurable results through technology-led transformation.</p>
+      <ul class="editorial-rows-list purpose-values" role="list">
+        {values.map(({ title, text, illustration }) => <li class="editorial-row purpose-value">
+          <div>
+            <h3 class="editorial-row-title">{title}</h3>
+            <p>{text}</p>
+          </div>
+          <PurposeValueIllustration name={illustration} />
+        </li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .purpose-content { max-width: 55rem; }
+  .purpose-intro { max-width: 35rem; }
+  .purpose-values { margin-block-start: clamp(2rem, 4vw, 4.25rem); }
+  .purpose-value {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(.9rem, 4vw, 3rem);
+  }
+  .purpose-value .editorial-row-title { font-size: clamp(2rem, 4vw, 4rem); line-height: 1; }
+  .purpose-value p { max-width: 43ch; color: #e5efff; }
+</style>

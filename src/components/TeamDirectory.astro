@@ -1,0 +1,55 @@
+---
+import Action from './Action.astro';
+import TeamPortrait from './TeamPortrait.astro';
+import { site } from '../content/site';
+import { teamProfiles, teamProfileHref } from '../content/team';
+---
+<section class="wrap section team" aria-labelledby="leadership">
+  <div class="team-header">
+    <div>
+      <h2 id="leadership">Our team</h2>
+      <p class="lead">Meet the people behind our consulting, talent and delivery work.</p>
+    </div>
+    <Action href="/contact" label="Contact us" variant="text" />
+  </div>
+  <ul class="team-grid" role="list">
+    {teamProfiles.map(person => <li>
+      <article class="team-card">
+        <TeamPortrait id={person.media} sizes="16rem" headshot />
+        <div class="team-card-info">
+          <h3>{person.name}</h3>
+          <p>{person.role}</p>
+          <a href={teamProfileHref(person.id)} aria-label={`View profile for ${person.name}`}>View profile</a>
+        </div>
+      </article>
+    </li>)}
+  </ul>
+  <Action href={`${site.contact.linkedIn}/people/`} label="Meet the team on LinkedIn" variant="text" />
+</section>
+<style>
+  .team-header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .75rem 2rem; }
+  .team-header p { margin-top: .6rem; }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.7vw, 2.3rem);
+    list-style: none;
+    margin: clamp(1.6rem, 4vw, 3.4rem) 0 0;
+    padding: 0;
+  }
+  .team-card {
+    height: 100%;
+    display: grid;
+    grid-template-columns: clamp(5.25rem, 8vw, 8rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(.9rem, 1.7vw, 1.5rem);
+    padding-block: .95rem;
+  }
+  .team-card-info { min-height: 100%; display: flex; flex-direction: column; align-items: start; }
+  .team-card h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); }
+  .team-card p { color: var(--muted); font-size: .9375rem; margin: .35rem 0 .7rem; }
+  .team-card a { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; color: var(--soft); font-size: .875rem; font-weight: 700; text-decoration: none; }
+  .team-card a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 1040px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .team-grid { grid-template-columns: 1fr; } }
+</style>

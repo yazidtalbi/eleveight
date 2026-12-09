@@ -2,10 +2,31 @@ import type { Article, CaseStudy, Metric } from './models';
 
 const metric = (value: string, label: string): Metric => ({ value, label, status: 'draft' });
 
+// Temporary fictional bylines for case study layout review.
+const caseStudyWriters = {
+  bollore: [
+    { name: 'Alex Morgan', role: 'Global Talent Partner' },
+    { name: 'Sam Taylor', role: 'SAP Programme Lead' },
+  ],
+  cepsa: [
+    { name: 'Jamie Parker', role: 'Energy Sector Lead' },
+    { name: 'Robin Ellis', role: 'SAP Delivery Director' },
+  ],
+  gerdau: [
+    { name: 'Casey Jordan', role: 'International Search Lead' },
+    { name: 'Taylor Reed', role: 'Enterprise Applications Lead' },
+  ],
+  econocom: [
+    { name: 'Riley Bennett', role: 'Technology Transformation Lead' },
+    { name: 'Morgan Blake', role: 'Finance Systems Director' },
+  ],
+};
+
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'bollore-logistics', client: 'Bolloré Logistics', title: 'A global SAP roll-out team for Bolloré Logistics',
     intro: 'Building an in-house SAP team to support a global roll-out.',
+    writtenBy: caseStudyWriters.bollore,
     sector: 'Logistics', scope: 'In-house SAP team, with 15 hires planned in 12 months', media: 'bollore',
     body: {
       challenge: 'Bolloré Logistics needed its own SAP team, with 15 hires planned within 12 months. The first four hires had to be SAP team leaders.',
@@ -18,6 +39,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'cepsa', client: 'Cepsa', title: 'Full SAP lifecycle support for Cepsa',
     intro: 'Building the SAP teams of an oil and gas company across 10 of its associated companies.',
+    writtenBy: caseStudyWriters.cepsa,
     sector: 'Oil and gas', scope: 'SAP teams across 10 associated companies', media: 'cepsa',
     body: {
       challenge: 'Cepsa was implementing SAP across 10 associated companies. Internal recruitment could not meet the programme’s requirements for the number and experience of SAP profiles.',
@@ -30,6 +52,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'gerdau', client: 'Gerdau', title: 'Local SAP experts for Gerdau’s global template',
     intro: 'Sourcing SAP consultants across five regions to roll out a European SAP template.',
+    writtenBy: caseStudyWriters.gerdau,
     sector: 'Industry', scope: 'SAP template roll-out across five regions', media: 'gerdau',
     body: {
       challenge: 'Gerdau was rolling out a European SAP template in new regions. Each region needed consultants who knew SAP and understood the local language, regulations and ways of working.',
@@ -42,6 +65,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'econocom', client: 'Econocom', title: 'Steering Econocom’s SAP Finance portfolio',
     intro: 'Running and developing a mixed SAP ECC and S/4HANA landscape in one framework.',
+    writtenBy: caseStudyWriters.econocom,
     sector: 'Digital services', scope: 'Support, enhancements, projects and roll-outs across ECC and S/4HANA', media: 'econocom',
     body: {
       challenge: 'Econocom needed one framework to steer both day-to-day operations and new work across its SAP landscape. Support, enhancements, projects and roll-outs ran in parallel.',

@@ -26,6 +26,7 @@ const { title, kind, items } = Astro.props;
     margin: clamp(1.3rem, 3vw, 2.75rem) 0 0;
   }
   a {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -41,7 +42,16 @@ const { title, kind, items } = Astro.props;
   li:nth-child(even) a { background: var(--ink); }
   li a:hover, li a:focus-visible { background: var(--surface); color: var(--ink); }
   a :global(.arrow) { align-self: end; }
-  h4 { font-size: var(--heading-card); line-height: 1.05; text-wrap: pretty; margin: 0; }
+  a:hover :global(.arrow), a:focus-visible :global(.arrow) { transform: translate(.15em, -.15em); }
+  h4 {
+    min-width: 0;
+    font-size: var(--heading-card);
+    font-size: clamp(1rem, 14cqi, var(--heading-card));
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    margin: 0;
+  }
   @media (max-width: 550px) {
     ul { grid-template-columns: 1fr; }
     a { flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 5.5rem; }

@@ -1,0 +1,92 @@
+import type { Person } from './models';
+
+type TeamProfile = Omit<Person, 'bio' | 'media'> & { bio: string[]; media: string; portraitFocus: string };
+
+export const teamProfiles: TeamProfile[] = [
+  {
+    id: 'adam-bennani',
+    name: 'Adam Bennani',
+    role: 'Director of Technology Consulting',
+    media: 'portrait-01',
+    portraitFocus: '52% 7%',
+    bio: [
+      'Adam helps clients turn technology priorities into delivery plans. His work brings business and engineering teams together around a clear set of decisions, milestones and outcomes.',
+      'He focuses on modernization projects where teams need to improve existing systems while keeping day-to-day operations running.',
+    ],
+    status: 'draft',
+  },
+  {
+    id: 'samir-el-mansouri',
+    name: 'Samir El Mansouri',
+    role: 'Director of Client Partnerships',
+    media: 'portrait-02',
+    portraitFocus: '51% 4%',
+    bio: [
+      'Samir works with clients to understand their project goals and identify where Eleveight’s consultants can help. He stays involved from the first conversation through delivery reviews.',
+      'His focus is building long-term relationships and making sure teams can address changes in scope or staffing early.',
+    ],
+    status: 'draft',
+  },
+  {
+    id: 'ines-amrani',
+    name: 'Inès Amrani',
+    role: 'Head of Talent Acquisition',
+    media: 'portrait-03',
+    portraitFocus: '48% 6%',
+    bio: [
+      'Inès leads recruitment for specialist technology roles. She works with hiring managers to define what a role requires and gives candidates clear information at each stage of the process.',
+      'She focuses on building talent networks across software engineering, enterprise applications and data.',
+    ],
+    status: 'draft',
+  },
+  {
+    id: 'nora-belhaj',
+    name: 'Nora Belhaj',
+    role: 'People and Culture Lead',
+    media: 'portrait-04',
+    portraitFocus: '58% 21%',
+    bio: [
+      'Nora looks after the employee experience, from onboarding to professional development. She works with managers and consultants to identify where coaching, training or clearer processes would help.',
+      'Her work includes building better ways for colleagues across offices to share feedback and learn from one another.',
+    ],
+    status: 'draft',
+  },
+  {
+    id: 'yanis-laaroussi',
+    name: 'Yanis Laaroussi',
+    role: 'Delivery and Operations Lead',
+    media: 'portrait-05',
+    portraitFocus: '51% 0%',
+    bio: [
+      'Yanis coordinates the teams responsible for delivering client projects. He helps project leads plan capacity, track commitments and surface risks before they affect timelines.',
+      'He also works with consultants and clients to make project handovers and day-to-day communication more consistent.',
+    ],
+    status: 'draft',
+  },
+  {
+    id: 'sara-azmani',
+    name: 'Sara Azmani',
+    role: 'Business Development Manager',
+    media: 'portrait-06',
+    portraitFocus: '47% 0%',
+    bio: [
+      'Sara helps prospective clients define the support they need for planned technology projects. She brings together consulting and talent specialists to put together proposals that reflect each client’s priorities.',
+      'Her work spans early conversations, proposal development and the transition to delivery teams.',
+    ],
+    status: 'draft',
+  },
+  {
+    id: 'lina-el-fassi',
+    name: 'Lina El Fassi',
+    role: 'Consultant Relations Lead',
+    media: 'portrait-07',
+    portraitFocus: '49% 0%',
+    bio: [
+      'Lina supports consultants throughout their client assignments. She helps them prepare for new projects, checks in during delivery and gathers feedback that can inform future placements.',
+      'She works with account and delivery teams to match upcoming opportunities with consultants’ skills and career goals.',
+    ],
+    status: 'draft',
+  },
+];
+
+export const teamProfileHref = (id: Person['id']) => `/about-us/team/${id}`;

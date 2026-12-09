@@ -1,8 +1,19 @@
 import type { Media } from './models';
+import { directoryPhotos } from './directory-photos';
+import { teamProfiles } from './team';
 
 const placeholder = (width: number, height: number): Media => ({ width, height, alt: '' });
 
 export const media: Record<string, Media> = {
+  ...directoryPhotos,
+  ...Object.fromEntries(teamProfiles.map(({ media: portrait, portraitFocus }) => [portrait, {
+    src: `/images/team/${portrait}.webp`,
+    small: `/images/team/${portrait}-small.webp`,
+    width: 800,
+    height: 1200,
+    alt: '',
+    position: portraitFocus,
+  }])),
   'industries-loops': { src: '/brand/industries-loops.svg', width: 736, height: 462, alt: '' },
   architecture: { src: '/images/architecture.webp', small: '/images/architecture-small.webp', width: 808, height: 654, alt: 'Curved glass building against a blue sky' },
   industries: { src: '/images/industries.webp', width: 433, height: 351, alt: 'A professional speaking in a meeting' },
@@ -20,21 +31,6 @@ export const media: Record<string, Media> = {
   'about-hero': placeholder(1200, 780),
   'sap-article': { src: '/images/services.webp', width: 433, height: 332, alt: 'A technology professional in front of a bank of screens' },
   'sap-article-support': placeholder(760, 420),
-  'staffing': placeholder(1200, 770),
-  'consulting': placeholder(1200, 770),
-  'delivery': placeholder(1200, 770),
-  'change-transformation': placeholder(1200, 770),
-  'business-applications': placeholder(1200, 770),
-  'architecture-strategy': placeholder(1200, 770),
-  'data-ai': placeholder(1200, 770),
-  'cloud-technology': placeholder(1200, 770),
-  'cybersecurity-risk': placeholder(1200, 770),
-  'industrial-energy': placeholder(1600, 800),
-  'technology-telecoms': placeholder(1600, 800),
-  'consumer': placeholder(1600, 800),
-  'financial-services': placeholder(1600, 800),
-  'public-sector': placeholder(1600, 800),
-  'private-equity-venture-capital': placeholder(1600, 800),
   'omar-lahbabi': placeholder(800, 675),
   'zine-megzari': placeholder(800, 675),
 };

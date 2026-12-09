@@ -2,11 +2,11 @@ import type { Entry } from './models';
 
 type Pair = [string, string];
 const rows = (title: string, items: Pair[]) => ({ title, items: items.map(([title, text]) => ({ title, text })) });
-const descriptor = 'Short description goes here';
-const details = (title: string, items: [title: string, text: string, summary?: string][]) => ({
-  title,
-  layout: 'details' as const,
-  items: items.map(([title, text, summary = descriptor]) => ({ title, text, summary })),
+type DetailLayout = NonNullable<Entry['sections'][number]['layout']>;
+const details = (layout: DetailLayout, items: [title: string, text: string, summary?: string][]) => ({
+  title: layout === 'specialists' ? 'Specialist expertise' : 'Project scope',
+  layout,
+  items: items.map(([title, text, summary]) => ({ title, text, summary })),
 });
 
 export const services: Entry[] = [
@@ -14,12 +14,12 @@ export const services: Entry[] = [
     slug: 'staffing', label: 'Staffing Solutions', heading: 'Hire specialists',
     intro: 'Recruitment for key and leadership roles, and placement of permanent or contract experts who integrate smoothly into your teams.', media: 'staffing',
     sections: [
-      details('Specialist', [
+      details('specialists', [
         ['Talent matching', 'Profiles aligned with your skills needs, your culture and your ways of working.'],
         ['Key roles and leadership', 'Targeted search for critical positions, from sourcing to onboarding.'],
         ['Flexible placement', 'Permanent or contract experts, with follow-up after they join your teams.'],
       ]),
-      details('Project Scope', [
+      details('scope', [
         ['For', 'Teams that need one or several experts quickly, or a key hire.'],
         ['Included', 'A vetted shortlist, flexible placement and follow-up after onboarding.'],
       ]),
@@ -30,12 +30,12 @@ export const services: Entry[] = [
     slug: 'consulting', label: 'Consulting', heading: 'Plan your next move',
     intro: 'Expert advice on your tech projects across our six areas of expertise, to align technology choices with business goals.', media: 'consulting',
     sections: [
-      details('Project Scope', [
+      details('scope', [
         ['Strategy and roadmap', 'Fact-based analysis to set priorities, identify opportunities and reduce risk.'],
         ['Architecture and transformation', 'Options assessed against your context, systems and constraints.'],
         ['Impact tracking', 'Clear indicators and regular reporting to measure progress against your goals.'],
       ]),
-      details('Specialist', [
+      details('specialists', [
         ['For', 'Leaders preparing or steering a transformation.'],
         ['Included', 'Clear recommendations and a roadmap you can act on.'],
       ]),
@@ -45,12 +45,12 @@ export const services: Entry[] = [
     slug: 'solutions', label: 'Solutions', heading: 'Build a delivery team',
     intro: 'Team-as-a-service, blended teams and end-to-end project delivery, from scoping to go-live.', media: 'delivery',
     sections: [
-      details('Project Scope', [
+      details('scope', [
         ['Team-as-a-service', 'On-demand teams that integrate into your workflows and scale with your project.'],
         ['Blended teams', 'Your experts and ours working as one team, with knowledge shared along the way.'],
         ['End-to-end delivery', 'One framework from scoping to go-live, with milestones kept on track.'],
       ]),
-      details('Specialist', [
+      details('specialists', [
         ['For', 'Projects you want to staff or hand over entirely.'],
         ['Included', 'A dedicated team, a structured framework and agreed milestones.'],
       ]),
@@ -68,16 +68,16 @@ export const process: Pair[] = [
 
 type Description = string | [title: string, summary: string];
 type Capability = Omit<Entry, 'sections' | 'media'> & { focus?: string; strengths: Pair[]; deliver: Description[]; profiles: Description[] };
-const capabilityDetails = (title: string, items: Description[]) =>
-  details(title, items.map(item => typeof item === 'string' ? [item, ''] : [item[0], '', item[1]]));
+const capabilityDetails = (layout: DetailLayout, items: Description[]) =>
+  details(layout, items.map(item => typeof item === 'string' ? [item, ''] : [item[0], '', item[1]]));
 function capability({ focus = '', strengths, deliver, profiles, ...entry }: Capability): Entry {
   return {
     ...entry,
     media: entry.slug,
     sections: [
       rows(focus, strengths),
-      capabilityDetails('Specialist', profiles),
-      capabilityDetails('Project Scope', deliver),
+      capabilityDetails('specialists', profiles),
+      capabilityDetails('scope', deliver),
     ].filter(section => section.items.length),
   };
 }
@@ -98,14 +98,23 @@ export const capabilities = [
   capability({
     slug: 'business-applications', label: 'Business Applications',
     heading: 'ERP and CRM',
-    intro: 'Talent and delivery teams for business applications, including SAP, Microsoft Dynamics, Salesforce and ServiceNow.',
-    focus: 'Platform delivery',
+    intro: 'We connect businesses with the people they need to roll out and support SAP, Microsoft Dynamics, Salesforce and ServiceNow.',
+    focus: 'How we support your rollout',
     strengths: [
-      ['Platform expertise', 'Consultants who know the platform you run for your ERP and CRM projects.'],
-      ['Global and local sourcing', 'SAP team leads and local experts for roll-outs across regions.'],
+      ['People who know your systems', 'We bring in consultants who know your ERP or CRM platform and can work alongside your team.'],
+      ['Support across regions', 'We bring SAP team leads and local consultants together to support rollouts across regions.'],
     ],
-    deliver: ['SAP S/4HANA scoping, core model design and roll-outs', 'ERP and CRM deployments', 'SAP service centre support'],
-    profiles: ['SAP functional consultants in SD, MM, WM, FICO and APO', 'SAP integration and BI consultants', 'SAP team leads and project managers', 'Microsoft Dynamics, Salesforce and ServiceNow consultants'],
+    deliver: [
+      ['SAP S/4HANA rollouts', 'Define the scope, design the core model and support the rollout.'],
+      ['ERP and CRM deployments', 'Help your teams put new business platforms into use.'],
+      ['SAP service centres', 'Provide specialist support for your SAP service centre.'],
+    ],
+    profiles: [
+      ['SAP functional consultants', 'Support across SD, MM, WM, FICO and APO.'],
+      ['Integration and reporting specialists', 'Connect SAP systems and support business intelligence.'],
+      ['Project leads and managers', 'Coordinate SAP teams and guide projects through delivery.'],
+      ['Business application consultants', 'Work with Microsoft Dynamics, Salesforce and ServiceNow.'],
+    ],
     cases: ['bollore-logistics', 'cepsa', 'gerdau', 'econocom'],
     related: ['successful-sap-rollout-team'],
   }),

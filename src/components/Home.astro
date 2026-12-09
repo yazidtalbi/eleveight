@@ -1,6 +1,6 @@
 ---
 import Media from './Media.astro';
-import HeroStars from './HeroStars.astro';
+import BannerCTA from './BannerCTA.astro';
 import Action from './Action.astro';
 import LogoStrip from './LogoStrip.astro';
 import Metrics from './Metrics.astro';
@@ -88,25 +88,32 @@ const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metri
 
   <CaseCarousel items={getCases()} {locale} />
 
-  <section class="wrap section home-careers" aria-labelledby="home-careers-title">
-    <a href="/join-us" class="career-image image-zoom" aria-label={fr ? 'Nous rejoindre' : 'Join us'}>
-      <Media id="home-careers" sizes="(max-width: 680px) 90vw, min(50vw, 60.25rem)" alt="" />
-    </a>
-    <div class="stack">
-      <h2 id="home-careers-title">{fr ? 'Votre expertise au service de projets qui comptent.' : 'Your expertise, on projects that matter.'}</h2>
-      <p class="lead">{fr ? 'Découvrez les postes permanents et les missions freelance chez Eleveight.' : 'Explore permanent roles and freelance missions with Eleveight.'}</p>
-      <Action href="/join-us" label={fr ? 'Nous rejoindre' : 'Join us'} variant="text" />
+  <section class="section home-careers" aria-labelledby="home-careers-title">
+    <div class="wrap careers-stage">
+      <a href="/join-us" class="career-image image-zoom" aria-label={fr ? 'Nous rejoindre' : 'Join us'}>
+        <Media id="home-careers" sizes="(min-width: 761px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) 100vw, (max-width: 680px) 86vw, min(50vw, 60.25rem)" alt="" />
+      </a>
+      <div class="stack">
+        <h2 id="home-careers-title">{fr ? 'Votre expertise au service de projets qui comptent.' : 'Your expertise, on projects that matter.'}</h2>
+        <p class="lead">{fr ? 'Découvrez les postes permanents et les missions freelance chez Eleveight.' : 'Explore permanent roles and freelance missions with Eleveight.'}</p>
+        <Action href="/join-us" label={fr ? 'Nous rejoindre' : 'Join us'} variant="text" />
+      </div>
     </div>
   </section>
 
-  <section class="home-project" aria-labelledby="home-project-title">
-    <HeroStars />
-    <div class="wrap">
-      <h2 id="home-project-title">{fr ? 'Les grands projets commencent par une conversation.' : 'Great things start with a conversation.'}</h2>
-      <p class="lead">{fr ? 'Transformez vos ambitions technologiques en résultats durables.' : 'Turn your technology ambitions into lasting results.'}</p>
-      <Action href="/contact" label={fr ? 'Parlons-en' : "Let's talk"} />
-    </div>
-    <LogoStrip {locale} />
-  </section>
+  <div class="home-contact">
+    <LogoStrip {locale} showControls={false} />
+    <BannerCTA
+      id="home-project"
+      text={fr ? 'Transformez vos ambitions technologiques en résultats durables.' : 'Turn your technology ambitions into lasting results.'}
+      link={{ href: '/contact', label: fr ? 'Parlons-en' : "Let's talk" }}
+    >
+      <Fragment slot="title">
+        {fr
+          ? <>Les grands projets commencent<br />par une <em>conversation.</em></>
+          : <>Great things start{' '}<br />with a <em>conversation.</em></>}
+      </Fragment>
+    </BannerCTA>
+  </div>
 
 </div>

@@ -8,5 +8,5 @@ const pending = visible.some(item => item.value ? item.status !== 'approved' : !
 ---
 {visible.length > 0 && <div class="stack">
   {pending && <p class="help">{fr ? 'Chiffres à valider par la direction.' : 'Figures pending approval.'}</p>}
-  <dl class="metrics">{visible.map(metric => <div><dt>{metric.label}</dt><dd>{metric.value || (preview && metric.previewValue) || '—'}</dd></div>)}</dl>
+  <dl class="metrics">{visible.map(metric => <div><dt>{metric.label}</dt><dd data-metric={metric.id}>{metric.value || (preview && metric.previewValue) || '—'}</dd></div>)}</dl>
 </div>}

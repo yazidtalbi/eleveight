@@ -46,9 +46,9 @@ export const site = {
 };
 
 export const statistics: (Metric & { labelFr: string })[] = [
-  { label: 'Consultants placed', labelFr: 'Consultants placés', value: '', previewValue: '250+', status: 'draft' },
+  { id: 'consultants', label: 'Consultants placed', labelFr: 'Consultants placés', value: '', previewValue: '250+', status: 'draft' },
   { label: 'Countries', labelFr: 'Pays', value: '', previewValue: '12', status: 'draft' },
-  { label: 'Clients', labelFr: 'Clients', value: '', previewValue: '45+', status: 'draft' },
+  { id: 'clients', label: 'Clients', labelFr: 'Clients', value: '', previewValue: '45+', status: 'draft' },
 ];
 export const team: Person[] = [
   { id: 'omar-lahbabi', name: 'Omar Lahbabi', role: 'Co-founder', media: 'omar-lahbabi', status: 'approved' },

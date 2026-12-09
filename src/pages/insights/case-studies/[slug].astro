@@ -4,7 +4,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Media from '../../../components/Media.astro';
 import Metrics from '../../../components/Metrics.astro';
 import EditorialCard from '../../../components/EditorialCard.astro';
-import CTA from '../../../components/CTA.astro';
+import BannerCTA from '../../../components/BannerCTA.astro';
 import { capabilityLabel, caseHref, getCases, previewContent, serviceLabel, tabLink } from '../../../lib/content';
 import type { CaseStudy } from '../../../content/models';
 export function getStaticPaths() {
@@ -17,6 +17,12 @@ const breadcrumbs = [
   { label: item.client, href: caseHref(item.slug) },
 ];
 const others = getCases().filter(other => other.slug !== item.slug).slice(0, 3);
+const caseStudyInterludes: Record<string, string> = {
+  'bollore-logistics': 'delivery',
+  cepsa: 'industrial-energy',
+  gerdau: 'industries-hero',
+  econocom: 'cloud-technology',
+};
 const prompts: Record<string, string> = {
   'bollore-logistics': 'SAP staffing',
   cepsa: 'SAP staffing',
@@ -30,24 +36,49 @@ const fields = [
 ];
 ---
 <Base seo={item.seo ?? { title: item.title, description: item.intro }} {breadcrumbs} noindex={item.status === 'draft'}>
-  <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
+  <div class="case-breadcrumb-band">
+    <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
+  </div>
   <article>
-    <header class="wrap page-hero detail-hero stack">
-      <p class="metadata">Case study · {item.sector}</p>
-      <h1>{item.title}</h1>
-      <p class="lead">{item.intro}</p>
-      {item.status === 'draft' && <p class="help">Draft case study for review.</p>}
+    <header class="wrap page-hero detail-hero case-hero">
+      <div class="case-hero-copy stack">
+        <p class="metadata case-sector-label">{item.sector.toUpperCase()}</p>
+        <h1>{item.title}</h1>
+        <p class="lead">{item.intro}</p>
+        {item.status === 'draft' && <p class="help">Draft case study for review.</p>}
+      </div>
+      {item.writtenBy?.length && <aside class="case-authors" aria-label="Written by">
+        <p class="case-authors-label">Written by</p>
+        <ul>{item.writtenBy.map(writer => <li>
+          <span class="case-author-name">{writer.name}</span>
+          <span class="case-author-role">{writer.role}</span>
+          <span class="case-author-linkedin" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.05-1.86-3.05-1.86 0-2.14 1.45-2.14 2.95v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.86 3.36-1.86 3.59 0 4.25 2.36 4.25 5.43v6.32zM5.34 7.43a2.06 2.06 0 1 1 .02-4.12 2.06 2.06 0 0 1-.02 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46C23.2 24 24 23.23 24 22.28V1.72C24 .77 23.2 0 22.23 0z" /></svg>
+          </span>
+        </li>)}</ul>
+      </aside>}
     </header>
     <Media id={item.media} class="wrap" eager />
+    <section class="wrap section case-summary" aria-labelledby="case-summary-title">
+      <h2 id="case-summary-title">In brief</h2>
+      <ul>
+        <li><strong>Challenge.</strong> {item.body.challenge}</li>
+        <li><strong>Approach.</strong> {item.body.solution}</li>
+        <li><strong>Outcome.</strong> {item.body.results}</li>
+      </ul>
+    </section>
     <div class="wrap section detail-body">
       <dl class="case-facts">
         {fields.map(field => <div><dt>{field.title}</dt><dd>{field.value}</dd></div>)}
         <div><dt>Service</dt><dd>{item.services.map(slug => <a href={tabLink('services', slug)}>{serviceLabel(slug)}</a>)}</dd></div>
       </dl>
-      {(['challenge', 'solution', 'results'] as const).map(key => <section class="split case-story">
-        <h2>{key[0].toUpperCase() + key.slice(1)}</h2>
-        <p class="lead">{item.body[key]}</p>
-      </section>)}
+      {(['challenge', 'solution', 'results'] as const).map((key, index) => <Fragment>
+        <section class:list={['split', 'case-story', `case-story-${key}`]}>
+          <h2>{key[0].toUpperCase() + key.slice(1)}</h2>
+          <p class="lead">{item.body[key]}</p>
+        </section>
+        {index === 1 && <Media id={caseStudyInterludes[item.slug] ?? 'delivery'} class="case-interlude" sizes="min(90vw, 82rem)" />}
+      </Fragment>)}
       <Metrics items={item.metrics} preview={previewContent} />
       <section class="stack">
         <h2>Related expertise</h2>
@@ -60,15 +91,40 @@ const fields = [
   </article>
   {others.length > 0 && <section class="wrap section stack">
     <h2>Related cases</h2>
-    <div class="editorial-grid">{others.map(other => <EditorialCard title={other.title} href={caseHref(other.slug)} media={other.media} category={other.sector} />)}</div>
+    <div class="editorial-grid">{others.map(other => <EditorialCard title={other.title} href={caseHref(other.slug)} media={other.media} category={other.sector} isCaseStudy />)}</div>
   </section>}
-  <CTA title={prompts[item.slug] ?? 'Start a project'} />
+  <BannerCTA id={`${item.slug}-project`} title={prompts[item.slug] ?? 'Start a project'} link={{ label: 'Contact us', href: '/contact?type=client' }} />
 </Base>
 <style>
   .case-facts { display: grid; grid-template-columns: 1fr 1fr 1.8fr 1.2fr; gap: 1.2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
   .case-facts dt { color: var(--soft); font-size: .875rem; }
   .case-facts dd { margin-top: .25rem; }
+  .case-sector-label { font-weight: 700; }
+  .case-summary { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+  .case-summary h2 { font: 600 clamp(2rem, 3.3vw, 3rem)/1.1 var(--sans); letter-spacing: -.04em; }
+  .case-summary ul { display: grid; gap: clamp(1.75rem, 3.2vw, 2.8rem); max-width: 76ch; list-style: none; margin: 0; padding: 0; }
+  .case-summary li { position: relative; padding-inline-start: 1.65rem; font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.6; }
+  .case-summary li::before { content: ''; position: absolute; inset: .62em auto auto 0; width: .55rem; height: .55rem; background: var(--accent); }
+  .case-summary strong { font-weight: 600; }
+  .case-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .3fr); align-items: start; gap: clamp(2rem, 5vw, 6rem); }
+  .case-hero-copy h1 { max-width: 17ch; font-size: clamp(2.8rem, 5vw, 4.75rem); }
+  .case-authors { justify-self: end; width: 100%; max-width: 20rem; padding-block-start: clamp(3.5rem, 7vw, 7rem); }
+  .case-authors-label { margin: 0 0 1.5rem; color: var(--soft); font-size: .82rem; font-weight: 600; letter-spacing: .09em; }
+  .case-authors ul { display: grid; gap: clamp(1.2rem, 2vw, 1.8rem); list-style: none; margin: 0; padding: 0; }
+  .case-authors li { display: grid; justify-items: start; gap: .25rem; }
+  .case-author-name { font-size: clamp(1rem, 1.3vw, 1.2rem); font-weight: 600; }
+  .case-author-role { color: var(--muted); font-size: clamp(.9rem, 1.1vw, 1.05rem); line-height: 1.45; }
+  .case-author-linkedin { display: inline-flex; color: var(--accent); margin-block-start: .45rem; }
+  .case-author-linkedin svg { display: block; width: 1.1rem; height: 1.1rem; fill: currentColor; }
   .case-story { align-items: start; }
   .case-story h2 { font-size: clamp(2.6rem, 4.6vw, 5.6rem); }
-  @media (max-width: 700px) { .case-facts { grid-template-columns: 1fr 1fr; } }
+  .case-story-challenge { padding-block-end: clamp(1.5rem, 3vw, 3rem); border-block-end: 1px solid var(--line); }
+  .case-interlude { aspect-ratio: 2.35; }
+  @media (max-width: 700px) {
+    .case-facts { grid-template-columns: 1fr 1fr; }
+    .case-hero { grid-template-columns: minmax(0, 1fr); }
+    .case-authors { justify-self: start; max-width: none; padding-block-start: 0; }
+    .case-authors-label { margin-bottom: .65rem; }
+    .case-authors ul { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem 1rem; }
+  }
 </style>

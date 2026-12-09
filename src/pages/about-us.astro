@@ -2,106 +2,60 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Media from '../components/Media.astro';
-import Action from '../components/Action.astro';
 import Metrics from '../components/Metrics.astro';
-import CTA from '../components/CTA.astro';
+import BannerCTA from '../components/BannerCTA.astro';
+import AboutPurpose from '../components/AboutPurpose.astro';
+import TeamDirectory from '../components/TeamDirectory.astro';
 import { site, statistics } from '../content/site';
-import { getTeam } from '../lib/content';
-import { getMedia } from '../content/media';
-
-const people = getTeam();
-const values = [
-  ['Impact', 'Build long-term relationships through trust and results.'],
-  ['Excellence', 'Take responsibility for the quality of what we deliver.'],
-  ['People first', 'Attract, develop and retain talent.'],
-  ['Integrity', 'Follow through on our commitments and own our decisions.'],
-];
 ---
 <Base>
-  <PageHero title="About Eleveight" intro="Eleveight is a technology consulting and talent firm working with companies on transformation projects from Paris and Casablanca." media="home-about" imageFirst />
-  <section class="wrap section split about-story">
-    <div class="stack">
-      <h2 id="origins">Origins</h2>
-      <p class="lead">Eleveight brings together experience in technology consulting and specialist recruitment. Omar Lahbabi and Zine Megzari founded the company to help businesses find the people and expertise they need for transformation projects.</p>
-    </div>
-    <div class="about-cards">
-      <article class="stack"><h3>Founding</h3><p>Eleveight is established by Omar Lahbabi and Zine Megzari.</p></article>
-      <article class="stack"><h3>Casablanca</h3><p>The Casablanca office opens.</p></article>
-    </div>
-    <Metrics items={statistics} />
-  </section>
-  <section class="wrap section about-purpose" aria-label="Mission, vision and values">
-    <div class="purpose" data-purpose>
-      <article class="stack"><h2 id="mission">Mission</h2><p class="lead">Connect businesses with technology talent and help their teams deliver measurable results.</p></article>
-      <article class="stack"><h2 id="vision">Vision</h2><p class="lead">Be a long-term partner to businesses undertaking technology-led transformation.</p></article>
-    </div>
-    <div class="about-cards values">{values.map(([title, text]) => <article class="stack"><h3>{title}</h3><p>{text}</p></article>)}</div>
-  </section>
-  {people.length > 0 && <section class="wrap section stack">
-    <h2 id="leadership">Leadership</h2>
-    <div class="people">
-      {people.map(person => <article class="stack">
-        {person.media && getMedia(person.media).src && <Media id={person.media} sizes="(max-width: 600px) 90vw, 32vw" />}
-        <h3>{person.name}</h3><p>{person.role}</p>{person.bio && <p>{person.bio}</p>}
-      </article>)}
-    </div>
-    <Action href={site.contact.linkedIn + '/people/'} label="Meet the team on LinkedIn" variant="text" />
-  </section>}
-  <section class="wrap section stack">
-    <h2 id="offices">Offices</h2>
-    <div class="offices">
-      {site.offices.map(office => <article class="stack">
-        <Media id={office.media} sizes="(max-width: 600px) 90vw, 44vw" />
-        <h3>{office.city}</h3><p>{office.address ?? office.country}</p>
-      </article>)}
-    </div>
-    <div class="about-cards responsibility">
-      <article class="stack"><h3>Diversity and inclusion</h3><a href="/diversity-and-inclusion">Read about diversity and inclusion</a></article>
-      <article class="stack"><h3>Responsibility</h3><p>We bring care and accountability to the way we work with clients, consultants and colleagues.</p></article>
-    </div>
-  </section>
-  <CTA title="Company news" link={{ label: 'Eleveight on LinkedIn', href: site.contact.linkedIn }} />
+  <div class="about-page">
+    <PageHero title="About Eleveight" intro="Eleveight is a technology consulting and talent firm working with companies on transformation projects from Paris and Casablanca." media="home-about" class="about-hero page-hero-open-frame page-hero-image-first" />
+    <section class="wrap section stack" aria-labelledby="origins">
+      <div class="stack">
+        <h2 id="origins">Origins</h2>
+        <p class="lead origins-intro">Eleveight brings together experience in technology consulting and specialist recruitment. Omar Lahbabi and Zine Megzari founded the company to help businesses find the people and expertise they need for transformation projects.</p>
+      </div>
+      <Metrics items={statistics} />
+    </section>
+    <TeamDirectory />
+    <AboutPurpose />
+    <section class="wrap section stack" aria-labelledby="offices">
+      <p id="offices" class="lead offices-intro">We build technology teams from Paris and Casablanca.</p>
+      <div class="offices">
+        {site.offices.map(office => <article class="office-location">
+          <Media id={office.media} />
+          <div>
+            <h3>{office.city}</h3>
+            <p>{office.address ?? office.country}</p>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <BannerCTA id="company-news" title="Company news" link={{ label: 'Eleveight on LinkedIn', href: site.contact.linkedIn }} />
+  </div>
 </Base>
 <style>
-  .about-story { align-items: start; }
-  .about-purpose { display: grid; gap: clamp(1rem, 3vw, 3rem); }
-  .purpose, .offices, .about-cards {
+  .about-page {
+    --about-section-gap: clamp(3rem, 6vw, 6rem);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(.8rem, 2.5vw, 2.5rem);
+    gap: var(--about-section-gap);
+    padding-block: var(--about-section-gap);
   }
-  .purpose article, .about-cards article, .people article {
-    align-content: start;
-    gap: .7rem;
-    padding: clamp(1.15rem, 3vw, 3rem);
-    background: var(--surface);
+  .about-page > :global(section:is(.section, .page-hero, .about-purpose)) { padding-block: 0; }
+  .origins-intro { max-width: 35rem; }
+  .offices-intro {
+    max-width: 40ch;
+    color: var(--ink);
+    font-family: var(--heading-font);
+    font-size: clamp(1.4rem, 2.5vw, 2.3rem);
+    font-weight: var(--heading-weight);
+    line-height: 1.2;
   }
-  .purpose article { padding-block: clamp(2rem, 5.5vw, 6rem); }
-  .purpose h2 { color: var(--soft); }
-  .about-cards h3 { font-size: var(--heading-card); }
-  .values { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: clamp(.8rem, 2.5vw, 2.5rem); }
-  .people :global(.media) { aspect-ratio: 1.25; }
-  .offices article { gap: .75rem; }
-  .offices :global(.media) { aspect-ratio: 1.65; }
-  .responsibility { margin-top: 1.8rem; }
-  @media (max-width: 800px) { .values { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .purpose, .offices, .about-cards { grid-template-columns: 1fr; } }
+  .offices { display: flex; flex-wrap: wrap; gap: 2.25rem clamp(1.5rem, 5vw, 5rem); }
+  .office-location { display: grid; grid-template-columns: clamp(4rem, 11vw, 9rem) minmax(0, 1fr); align-items: center; gap: clamp(.8rem, 2vw, 1.75rem); }
+  .office-location :global(.media) { aspect-ratio: 1.45; }
+  .office-location h3 { font-size: clamp(2.5rem, 6vw, 6.25rem); line-height: .95; overflow-wrap: anywhere; }
+  .office-location p { margin-top: .45rem; font-size: .9375rem; }
+  @media (max-width: 640px) { .offices { display: grid; grid-template-columns: minmax(0, 1fr); } }
 </style>
-<script>
-  const purpose = document.querySelector<HTMLElement>('[data-purpose]');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (purpose && 'IntersectionObserver' in window && 'animate' in Element.prototype && !reduceMotion.matches) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      if (reduceMotion.matches) return;
-      const animations = [...purpose.children].map((panel, index) => panel.animate(
-        [{ opacity: .4, translate: '0 1.3rem' }, { opacity: 1, translate: '0 0' }],
-        { duration: 560, delay: index * 135, easing: 'cubic-bezier(.22, .68, .24, 1)', fill: 'backwards' },
-      ));
-      reduceMotion.addEventListener('change', () => animations.forEach(animation => animation.cancel()), { once: true });
-    }, { threshold: .23 });
-    observer.observe(purpose);
-  }
-</script>

@@ -1,10 +1,10 @@
 ---
 import Action from './Action.astro';
 import CaseCarousel from './CaseCarousel.astro';
-import CTA from './CTA.astro';
+import BannerCTA from './BannerCTA.astro';
 import RelatedDirectory from './RelatedDirectory.astro';
 import BusinessHero from './BusinessHero.astro';
-import FramedMedia from './FramedMedia.astro';
+import Media from './Media.astro';
 import Tabs from './Tabs.astro';
 import { getCase, getDirectory } from '../lib/content';
 
@@ -15,34 +15,22 @@ const contact = '/contact?type=client';
 <div class="business-page industry-page">
   <BusinessHero title="Industries" intro="Technology expertise grounded in your sector." artwork="industries" />
 
-  <Tabs layout="strip" items={sectors} label="Industry sectors">
+  <Tabs layout="vertical" items={sectors} label="Industry sectors">
     {sectors.map(sector => {
       const cases = (sector.cases ?? []).flatMap(slug => getCase(slug) ?? []);
       const expertise = (sector.capabilities ?? []).flatMap(slug => capabilities.find(item => item.slug === slug) ?? []);
       return (
         <section id={`panel-${sector.slug}`} class="sector-panel">
           <div class="wrap sector-intro">
-            <div class="sector-copy">
-              <p class="sector-label">{sector.label}</p>
-              <h2>{sector.heading}</h2>
-              <p class="lead">{sector.intro}</p>
-              <Action href={contact} label="Discuss your project" variant="text" />
-            </div>
-            <FramedMedia id={sector.media} shape="bowl" class="sector-panorama" sizes="(max-width: 740px) 90vw, 54vw" />
-          </div>
-          {sector.sections.map(section => (
-            <section class="wrap sector-section sector-priorities">
-              <h3>{section.title}</h3>
-              <div class="priority-list">
-                {section.items.map(item => (
-                  <div class="priority-row">
-                    <h4>{item.title}</h4>
-                    <p>{item.text}</p>
-                  </div>
-                ))}
+            <div class="sector-overview">
+              <div class="sector-copy">
+                <h2>{sector.heading}</h2>
+                <p class="lead">{sector.intro}</p>
+                <Action href={contact} label="Discuss your project" variant="text" />
               </div>
-            </section>
-          ))}
+              <Media id={sector.media} class="sector-panorama" sizes="(max-width: 740px) 90vw, min(46vw, 44rem)" />
+            </div>
+          </div>
           <div class="sector-carousel"><CaseCarousel items={cases} nested /></div>
           <div class="sector-related"><RelatedDirectory title="Related expertise" kind="capabilities" items={expertise} /></div>
         </section>
@@ -50,49 +38,50 @@ const contact = '/contact?type=client';
     })}
   </Tabs>
 
-  <CTA gradient title="Build what’s next for your sector." link={{ label: 'xxx', href: contact }} />
+  <BannerCTA id="industries-project" link={{ label: 'Contact us', href: contact }}>
+    <Fragment slot="title">Build what’s next<br />for your sector.</Fragment>
+  </BannerCTA>
 </div>
 
 <style>
-  .industry-page {
-    --industry-space: var(--space);
-    --directory-background: var(--surface);
-  }
-  .sector-panel { padding-block: clamp(3rem, 6vw, 7rem) var(--industry-space); scroll-margin-top: 3.8rem; }
-  .sector-intro {
-    display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  .industry-page { --sector-selector-gap: clamp(2rem, 7vw, 7rem); }
+  .industry-page :global(.vertical-tabs > .tabs) { position: static; border: 0; background: transparent; }
+  .industry-page :global(.vertical-tabs .tab-list) { display: grid; align-content: start; gap: .35rem; }
+  .industry-page :global(.vertical-tabs .tab-list a) {
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: clamp(1.4rem, 5vw, 6rem);
+    padding: .4rem .25rem .4rem 1.2rem;
+    border: 0;
+    font: var(--heading-weight) clamp(1.25rem, 2.15vw, 2rem)/1.15 var(--heading-font);
+  }
+  .industry-page :global(.vertical-tabs .tab-list a[aria-selected='false']) { color: color-mix(in srgb, var(--muted) 62%, var(--navy)); }
+  .industry-page :global(.vertical-tabs .tab-list a:is([aria-selected='true'], :hover, :focus-visible)) { color: var(--ink); }
+  .industry-page :global(.vertical-tabs .tab-list a[aria-selected='true']::before) {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    width: .4rem;
+    aspect-ratio: 1;
+    background: var(--accent);
+  }
+  .sector-panel { padding-block: clamp(1.5rem, 4vw, 3rem) var(--directory-space); scroll-margin-top: 2rem; }
+  .sector-overview {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
   }
   .sector-copy { display: grid; justify-items: start; gap: clamp(.7rem, 1.45vw, 1.4rem); }
-  .sector-label { color: var(--accent); font-size: .9rem; letter-spacing: .035em; }
   .sector-copy h2 { font-size: var(--heading-section); line-height: 1.01; text-wrap: pretty; }
   .sector-copy .lead { max-width: 33ch; }
-  .sector-intro :global(.sector-panorama) { --frame-ratio: 2; --frame-photo-width: 85%; --frame-photo-height: 92%; }
+  .sector-intro :global(.sector-panorama) { aspect-ratio: 1.65; }
 
-  .sector-section { margin-block-start: var(--industry-space); }
-  .sector-section h3 { font-size: var(--heading-section); }
-  .priority-list { margin-block-start: clamp(1rem, 2.25vw, 2.1rem); border-block-end: 1px solid var(--line); }
-  .priority-row:nth-child(even) { background: var(--directory-background); }
-  .priority-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-    align-items: baseline;
-    gap: clamp(.7rem, 4vw, 5.5rem);
-    padding: clamp(1.5rem, 3.65vw, 3.65rem) clamp(1rem, 3.3vw, 3.25rem);
-    border-block-start: 1px solid var(--line);
-  }
-  .priority-row h4 {
-    margin: 0;
-    line-height: 1.1;
-    text-wrap: pretty;
-  }
-  .priority-row h4 { max-width: 23ch; font-size: var(--heading-card); }
-  .priority-row p { max-width: 36ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
-
-  .sector-carousel:has(:global(.cases)), .sector-related:has(:global(.related-directory)) { margin-block-start: var(--industry-space); }
-  @media (max-width: 740px) {
-    .sector-intro, .priority-row { grid-template-columns: minmax(0, 1fr); }
+  .sector-carousel:has(:global(.cases)), .sector-related:has(:global(.related-directory)) { margin-block-start: var(--directory-space); }
+  @media (min-width: 741px) {
+    .industry-page :global(.vertical-tabs:has([role='tablist'])) { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .industry-page :global(.vertical-tabs:has([role='tablist']) > .tabs) { grid-area: 1 / 1; z-index: 1; align-self: start; pointer-events: none; }
+    .industry-page :global(.vertical-tabs:has([role='tablist']) .tab-list) { width: calc((min(100% - 2 * var(--gutter), var(--content-width)) - var(--sector-selector-gap)) * .43); margin-inline-end: auto; margin-inline-start: max(var(--gutter), (100% - var(--content-width)) / 2); pointer-events: auto; }
+    :global(.vertical-tabs:has([role='tablist'])) > .sector-panel { grid-area: 1 / 1; padding-block-start: 0; }
+    :global(.vertical-tabs:has([role='tablist'])) .sector-intro { display: grid; grid-template-columns: minmax(0, .43fr) minmax(0, .57fr); column-gap: var(--sector-selector-gap); }
+    :global(.vertical-tabs:has([role='tablist'])) .sector-overview { grid-column: 2; }
   }
 </style>

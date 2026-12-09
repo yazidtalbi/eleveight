@@ -1,8 +1,8 @@
 ---
 import FramedMedia from './FramedMedia.astro';
-interface Props { title: string; href: string; media: string; category?: string; excerpt?: string }
-const { title, href, media, category, excerpt } = Astro.props;
-const isCase = category === 'Case study';
+interface Props { title: string; href: string; media: string; category?: string; excerpt?: string; isCaseStudy?: boolean }
+const { title, href, media, category, excerpt, isCaseStudy = false } = Astro.props;
+const isCase = category === 'Case study' || isCaseStudy;
 ---
 <a {href} class:list={['editorial-card', 'image-zoom', { 'editorial-card-case': isCase }]}>
   <FramedMedia id={media} class="editorial-card-media" shape={isCase ? 'bowl' : 'arch'} />
@@ -24,5 +24,9 @@ const isCase = category === 'Case study';
   .editorial-card-case { --frame-surface: var(--ink); }
   .editorial-card-copy { display: grid; gap: .7rem; padding: clamp(1rem, 2.25vw, 2.2rem); }
   .editorial-card-copy h3 { font-size: var(--heading-card); }
+  .editorial-card-case .editorial-card-copy { text-transform: uppercase; font-weight: 600; }
+  .editorial-card-case .editorial-card-copy .metadata { font-weight: 700; letter-spacing: .04em; }
+  .editorial-card-case .editorial-card-copy h3 { font-weight: 650; }
+  .editorial-card-case .editorial-card-copy p { font-weight: 500; }
   .editorial-card:hover h3, .editorial-card:focus-visible h3 { text-decoration: underline; text-underline-offset: .12em; }
 </style>

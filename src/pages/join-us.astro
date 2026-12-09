@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Action from '../components/Action.astro';
-import CTA from '../components/CTA.astro';
+import CareerValueIllustration from '../components/CareerValueIllustration.astro';
+import BannerCTA from '../components/BannerCTA.astro';
 import Media from '../components/Media.astro';
 import { getTeam, getTestimonials } from '../lib/content';
 import { site } from '../content/site';
@@ -12,14 +13,14 @@ const testimonials = getTestimonials();
 const positions = { label: 'View open positions', href: site.recruitment };
 const application = '/contact?type=talent';
 const values = [
-  ['Impact', 'Work on technology projects where your expertise can make a difference.'],
-  ['Excellence', 'Speak with recruiters who understand your stack and career goals.'],
-  ['People first', 'Stay in touch with your Eleveight contact during your assignment.'],
-  ['Integrity', 'Get clear information about the role and feedback as you go.'],
-];
+  { illustration: 'impact', title: 'Impact', text: 'Work on technology projects where your expertise can make a difference.' },
+  { illustration: 'excellence', title: 'Excellence', text: 'Speak with recruiters who understand your stack and career goals.' },
+  { illustration: 'people', title: 'People first', text: 'Stay in touch with your Eleveight contact during your assignment.' },
+  { illustration: 'integrity', title: 'Integrity', text: 'Get clear information about the role and feedback as you go.' },
+] as const;
 ---
 <Base>
-  <PageHero title="Careers" intro="Bring your expertise to technology projects that fit your skills and where you want to go next. Explore permanent roles and freelance assignments, with an Eleveight contact who stays in touch after you start." media="home-careers" class="careers-hero">
+  <PageHero title="Careers" intro="Bring your expertise to technology projects that fit your skills and where you want to go next. Explore permanent roles and freelance assignments, with an Eleveight contact who stays in touch after you start." media="home-careers" class="page-hero-open-frame">
     <div class="actions"><Action {...positions} /><Action href={application} label="Spontaneous application" variant="outline" arrow={false} /></div>
   </PageHero>
 
@@ -47,13 +48,18 @@ const values = [
 
   <section class="wrap section stack career-values" aria-labelledby="working-with-us">
     <h2 id="working-with-us">Working With Us</h2>
-    <div class="values-grid">{values.map(([title, text]) => <article class="stack"><h3>{title}</h3><p>{text}</p></article>)}</div>
+    <div class="values-grid">
+      {values.map(({ illustration, title, text }) => <article class="stack">
+        <CareerValueIllustration name={illustration} />
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </article>)}
+    </div>
   </section>
 
-  <CTA id="open-positions" title="Open Roles" text="Browse the latest roles and apply directly on Eleveight’s recruitment site." link={positions} />
+  <BannerCTA id="open-positions" title="Open Roles" text="Browse the latest roles and apply directly on Eleveight’s recruitment site." link={positions} />
 </Base>
 <style>
-  :global(.careers-hero .hero-image) { --frame-ratio: 1.6; --frame-photo-width: 85%; }
   .team-life, .career-values { gap: clamp(1.15rem, 2.4vw, 2.5rem); }
   .team-stories, .values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.1rem, 3vw, 3rem); }
   .team-stories article, .values-grid article { align-content: start; gap: .75rem; }

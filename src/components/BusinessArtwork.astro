@@ -1,17 +1,13 @@
 ---
+import Media from './Media.astro';
 export type Artwork = 'services' | 'capabilities' | 'industries';
 
 interface Props { artwork: Artwork }
 const { artwork } = Astro.props;
 ---
-<img
+<Media
+  id={`${artwork}-hero`}
   class="business-art"
-  src={`/pages/${artwork}.webp`}
-  alt=""
-  width="1536"
-  height="1024"
-  fetchpriority="high"
+  sizes={artwork === 'capabilities' ? '(max-width: 720px) 100vw, 67vw' : '(max-width: 720px) 90vw, min(53vw, 47rem)'}
+  eager
 />
-<style>
-  .business-art { width: 100%; max-width: 50rem; height: auto; justify-self: end; }
-</style>

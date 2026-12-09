@@ -1,4 +1,7 @@
-.home { background: var(--navy); }
+.home {
+  --home-contact-gap: clamp(4rem, 7vw, 7rem);
+  background: var(--navy);
+}
 .hero-layout {
   position: relative;
   isolation: isolate;
@@ -12,7 +15,7 @@
   position: absolute;
   z-index: -1;
   inset: 0 clamp(-6rem, calc((100cqi - 1600px) * .045), 0px) auto auto;
-  width: max(35rem, 54cqi);
+  width: max(32.5rem, 50cqi);
   aspect-ratio: 1188 / 1183;
   background: url('/images/hero-office-reflection.webp') top right / 124% auto no-repeat;
   mask: url('/brand/eleveight-symbol.svg') center / contain no-repeat;
@@ -45,22 +48,67 @@
 }
 .hero-copy p { color: var(--ink); max-width: 37ch; font-size: clamp(.9375rem, 1.15cqi, 1.125rem); line-height: 1.38; }
 .hero-copy .action { min-height: clamp(2.9rem, 4cqi, 4rem); padding-inline: clamp(.9rem, 1.65cqi, 1.75rem); }
-.home-careers { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); align-items: center; gap: clamp(1.5rem, 5vw, 6rem); }
+.home-careers { padding-block-end: var(--home-contact-gap); }
+.careers-stage { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); align-items: center; gap: clamp(1.5rem, 5vw, 6rem); }
 .career-image .media { aspect-ratio: 1.55; }
-.home-project {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(4rem, 8vw, 9rem);
-  background: radial-gradient(ellipse 90% 115% at 50% 100%, #195c9e, var(--navy) 87%);
-  text-align: center;
+@supports (animation-timeline: view()) {
+  @media (min-width: 761px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+    .home-careers {
+      container-type: inline-size;
+      view-timeline-name: --careers-scroll;
+      view-timeline-inset: 0;
+      padding-block: 0;
+      min-height: 172svh;
+    }
+    .careers-stage {
+      position: sticky;
+      top: 0;
+      min-height: 100svh;
+      grid-template-rows: minmax(0, 1fr) auto minmax(var(--home-contact-gap), 0fr);
+      row-gap: 0;
+      animation: careers-stage-settle linear both;
+      animation-timeline: --careers-scroll;
+      animation-range: contain 34% contain 100%;
+    }
+    .careers-stage > * { grid-row: 2; }
+    .career-image {
+      position: relative;
+      z-index: 1;
+      animation: careers-image-fit linear both;
+      animation-timeline: --careers-scroll;
+      animation-range: contain 0% contain 88%;
+    }
+    .career-image .media { width: 100%; max-height: 90svh; }
+    .careers-stage > .stack {
+      animation: careers-copy-reveal linear both;
+      animation-timeline: --careers-scroll;
+      animation-range: contain 88% contain 100%;
+    }
+    .careers-stage:has(:focus-visible),
+    .careers-stage:has(:focus-visible) :is(.career-image, .stack) { animation: none; }
+  }
 }
-.home-project > .hero-stars { opacity: .5; mask-image: none; }
-.home-project:has(> .logo-strip) { padding-block-end: clamp(3.5rem, 7vw, 7rem); }
-.home-project > .logo-strip { margin-block-start: clamp(2.75rem, 6vw, 7rem); }
-.home-project .logo-strip h2 { font-family: var(--sans); font-weight: 400; letter-spacing: normal; }
-.home-project .wrap { position: relative; display: grid; justify-items: center; gap: clamp(1rem, 2vw, 2rem); }
-.home-project h2 { max-width: 21ch; line-height: 1.05; }
-.home-project .action { justify-self: center; min-height: 3.5rem; padding-inline: 1.25rem; }
+@keyframes careers-stage-settle {
+  from { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); }
+  to { grid-template-rows: minmax(0, 1fr) auto minmax(var(--home-contact-gap), 0fr); }
+}
+@keyframes careers-image-fit {
+  0%, 38% {
+    width: 100cqw;
+    margin-inline-start: calc((min(100cqw - 2 * var(--gutter), var(--content-width)) - 100cqw) / 2);
+  }
+  to { width: 100%; margin-inline-start: 0; }
+}
+@keyframes careers-copy-reveal {
+  from { opacity: 0; translate: 0 .75rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+.home-contact {
+  display: grid;
+  gap: var(--home-contact-gap);
+  padding-block-end: clamp(2rem, 5vw, 5rem);
+}
+.home-contact .logo-strip h2 { font-family: var(--sans); font-weight: 400; letter-spacing: normal; }
 @media (max-width: 960px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); }
   .hero-art::after {
@@ -71,7 +119,7 @@
   }
 }
 @media (max-width: 680px) {
-  .home-careers { grid-template-columns: minmax(0, 1fr); }
+  .careers-stage { grid-template-columns: minmax(0, 1fr); }
   .hero-inner {
     grid-template-columns: minmax(0, 1fr);
     min-block-size: clamp(31rem, 100cqi, 36rem);
@@ -79,7 +127,7 @@
   }
   .hero-art {
     right: clamp(-9rem, calc((100cqi - 740px) * .4), -1.5rem);
-    width: clamp(25rem, 72cqi, 34rem);
+    width: clamp(23.25rem, 67cqi, 31.5rem);
   }
   .hero-art::after {
     background: linear-gradient(90deg, var(--navy), color-mix(in srgb, var(--navy) 85%, transparent) 42%, transparent 85%);

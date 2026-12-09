@@ -1,8 +1,8 @@
 ---
-interface Props { items: { slug: string; label: string }[]; param?: 'tab' | 'type'; label: string; layout?: 'strip' }
+interface Props { items: { slug: string; label: string }[]; param?: 'tab' | 'type'; label: string; layout?: 'strip' | 'vertical' }
 const { items, param = 'tab', label, layout } = Astro.props;
 ---
-<div class:list={[layout === 'strip' && 'section-tabs']} data-tabs data-param={param}>
+<div class:list={[layout === 'strip' && 'section-tabs', layout === 'vertical' && 'vertical-tabs']} data-tabs data-param={param}>
   <div class="tabs">
     <div class:list={['tab-list', layout !== 'strip' && 'wrap']} aria-label={label}>
       {items.map(item => (
@@ -17,10 +17,12 @@ const { items, param = 'tab', label, layout } = Astro.props;
     const list = group.querySelector('.tab-list');
     const tabs = [...group.querySelectorAll<HTMLAnchorElement>('[data-value]')];
     const strip = group.classList.contains('section-tabs');
+    const vertical = group.classList.contains('vertical-tabs');
     const stripBar = strip ? list?.closest<HTMLElement>('.tabs') : undefined;
     const param = group.dataset.param ?? 'tab';
     const panels = tabs.map(tab => document.getElementById(`panel-${tab.dataset.value}`));
     list?.setAttribute('role', 'tablist');
+    if (vertical) list?.setAttribute('aria-orientation', 'vertical');
     tabs.forEach((tab, index) => {
       tab.setAttribute('role', 'tab');
       const panel = panels[index];
@@ -63,6 +65,9 @@ const { items, param = 'tab', label, layout } = Astro.props;
       select(Math.max(0, tabs.findIndex(tab => tab.dataset.value === requested)));
     }
     tabs.forEach((tab, index) => {
+      if (vertical) tab.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') select(index);
+      });
       tab.addEventListener('click', (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -70,8 +75,8 @@ const { items, param = 'tab', label, layout } = Astro.props;
       });
       tab.addEventListener('keydown', (event) => {
         const directions: Record<string, number> = {
-          ArrowRight: (index + 1) % tabs.length,
-          ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+          [vertical ? 'ArrowDown' : 'ArrowRight']: (index + 1) % tabs.length,
+          [vertical ? 'ArrowUp' : 'ArrowLeft']: (index - 1 + tabs.length) % tabs.length,
           Home: 0,
           End: tabs.length - 1,
           ' ': index,
