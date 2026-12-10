@@ -33,9 +33,9 @@ export const services: Entry[] = [
     media: 'consulting',
     sections: [
       details('Project Scope', 'scope', [
-        ['Strategy & Roadmap', 'We analyze your business environment to identify priorities, opportunities and potential risks. Our recommendations are grounded in data and aligned with your strategic objectives. We establish a clear roadmap to guide decision-making and drive progress.'],
-        ['Architecture & Transformation', 'We assess technology options against your existing systems, business needs and operational constraints. Our approach helps you navigate complexity and identify the most suitable solutions. We support transformation initiatives that are scalable, sustainable and aligned with your long-term vision.'],
-        ['Impact & Performance Tracking', 'We define clear performance indicators to measure progress against your objectives. Regular reporting provides visibility into outcomes, milestones and areas for improvement. This enables informed decisions and continuous optimization throughout your transformation journey.'],
+        ['Strategy & Roadmap', 'We assess your priorities, opportunities and risks, then build a roadmap to guide your next decisions.'],
+        ['Architecture & Transformation', 'We assess technology options against your existing systems and constraints, then recommend solutions that can scale.'],
+        ['Impact & Performance Tracking', 'We set performance indicators and report on progress, milestones and where to improve.'],
       ]),
       details('Specialist Expertise', 'specialists', [
         ['Leading a transformation?', 'Designed for business leaders and decision-makers preparing, managing or accelerating strategic transformation initiatives. We support organizations navigating complex challenges, evolving technology landscapes and changing business priorities.'],
@@ -200,8 +200,8 @@ export const industries = [
     slug: 'industrial-energy', label: 'Industrial & Energy', heading: 'Industrial operations',
     intro: 'Specialist teams for industrial and energy projects, from factory operations to the grid.',
     priorities: [
-      ['Scaling AI and smart operations', 'Manufacturers and energy companies are moving AI and automation from pilots to operations, from the factory floor to the grid.'],
-      ['Skills that keep pace with technology', 'Finding, training and retaining the right people helps teams keep pace with technology plans.'],
+      ['Scaling AI and Smart Operations', 'Manufacturers and energy companies are moving AI and automation from pilots to large-scale operations, improving efficiency, predictive maintenance and decision-making across factory floors and energy grids.'],
+      ['Skills That Keep Pace with Technology', 'Finding, developing and retaining the right talent helps industrial and energy teams adapt to evolving technologies, support digital transformation and deliver long-term operational performance.'],
     ],
     cases: ['cepsa', 'gerdau'], capabilities: ['business-applications', 'change-transformation', 'data-ai'],
   }),
@@ -209,8 +209,8 @@ export const industries = [
     slug: 'technology-telecoms', label: 'Technology & Telecoms', heading: 'Networks and platforms',
     intro: 'Technology specialists for telecoms, cloud infrastructure and digital products.',
     priorities: [
-      ['Making AI work at scale', 'Integrating AI into the products and tools people already use.'],
-      ['Infrastructure for AI demand', 'Building the data centres and computing capacity that AI needs, and finding the skills to run them.'],
+      ['Making AI Work at Scale', 'Technology and telecom companies are integrating AI into existing products, platforms and tools to improve customer experiences, automate processes and deliver smarter, more efficient services.'],
+      ['Infrastructure for AI Demand', 'The growing adoption of AI is increasing demand for data centres, computing power and reliable connectivity. Building and operating this infrastructure requires the right technical expertise to ensure performance, scalability and resilience.'],
     ],
     cases: ['econocom'], capabilities: ['data-ai', 'cloud-technology', 'architecture-strategy'],
   }),
@@ -218,8 +218,8 @@ export const industries = [
     slug: 'consumer', label: 'Consumer', heading: 'Retail and consumer goods',
     intro: 'Teams for retail and consumer goods projects, from operations to the customer experience.',
     priorities: [
-      ['Focus and speed', 'Companies are moving to more focused portfolios and faster decisions.'],
-      ['AI in the customer experience', 'AI is changing how consumers discover and choose products. Brands need to stay visible in these new journeys.'],
+      ['Focus and speed', 'Consumer businesses are streamlining their product portfolios, prioritizing key growth opportunities and accelerating decision-making to respond more effectively to changing market demands and consumer expectations.'],
+      ['AI in the Customer Experience', 'AI is transforming how consumers discover, compare and choose products. Brands need to adapt their digital strategies, strengthen their online visibility and create relevant, personalized experiences across the customer journey.'],
     ],
     capabilities: ['business-applications', 'data-ai', 'change-transformation'],
   }),
@@ -227,8 +227,8 @@ export const industries = [
     slug: 'financial-services', label: 'Financial Services', heading: 'Banking and finance',
     intro: 'Technology specialists for banks and financial institutions modernising their core systems and operations.',
     priorities: [
-      ['Modernising core systems', 'Legacy core banking platforms present integration risks and slow the use of data and AI.'],
-      ['Preparing for AI disruption', 'Assess how AI may change banking operations and where to build the skills to respond.'],
+      ['Modernising Core Systems', 'Financial institutions are modernising legacy banking platforms to improve system integration, strengthen operational resilience and unlock the value of data and AI while reducing complexity and technology risks.'],
+      ['Preparing for AI Disruption', 'AI is reshaping banking operations, customer services and decision-making. Financial institutions need to assess its potential impact, identify opportunities for adoption and develop the skills required to adapt responsibly and remain competitive.'],
     ],
     capabilities: ['business-applications', 'change-transformation', 'architecture-strategy', 'cybersecurity-risk'],
   }),
@@ -236,8 +236,8 @@ export const industries = [
     slug: 'public-sector', label: 'Public Sector', heading: 'Public services',
     intro: 'Specialists who help public institutions redesign and deliver services.',
     priorities: [
-      ['Redesigning how government works', 'Public institutions are adapting operating models as they update how services are delivered.'],
-      ['People and AI working together', 'Under tight budgets, teams and governance must evolve so technology can scale responsibly.'],
+      ['Redesigning How Government Works', 'Public institutions are transforming their operating models to modernise public services, simplify processes and improve service delivery while responding to evolving citizen expectations and increasing demands for efficiency.'],
+      ['People and AI Working Together', 'With budgets under pressure, public institutions need to combine human expertise with AI-driven solutions. Clear governance, workforce development and responsible technology adoption are essential to scaling innovation while maintaining accountability and service quality.'],
     ],
     capabilities: ['change-transformation', 'architecture-strategy', 'data-ai'],
   }),
@@ -245,8 +245,8 @@ export const industries = [
     slug: 'private-equity-venture-capital', label: 'Private Equity & Venture Capital', heading: 'Portfolio operations',
     intro: 'Technology specialists for investment funds and their portfolio companies.',
     priorities: [
-      ['Value creation through operations', 'Portfolio companies need operational improvements and faster growth in a higher-cost environment.'],
-      ['Talent as a differentiator', 'Investing in talent and operational execution from day one helps portfolio companies deliver their plans.'],
+      ['Value Creation Through Operations', 'In a higher-cost environment, portfolio companies need to improve operational efficiency, optimise costs and accelerate growth. Investors are increasingly focused on execution and measurable performance to strengthen business value.'],
+      ['Talent as a Differentiator', 'Access to the right talent is essential to delivering investment plans and accelerating growth. Building strong teams, securing key expertise and strengthening operational capabilities from day one help portfolio companies achieve their strategic objectives.'],
     ],
     capabilities: ['architecture-strategy', 'change-transformation', 'data-ai'],
   }),
