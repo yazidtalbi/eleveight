@@ -1,0 +1,63 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import BusinessHero from '../../components/BusinessHero.astro';
+import Directory from '../../components/Directory.astro';
+import { directoryPages } from '../../content/pages';
+import Base from '../../layouts/Base.astro';
+import { directoryEntryHref, getDirectory, type Directory as DirectoryKind } from '../../lib/content';
+
+export const getStaticPaths = (() => {
+  const directories = Object.keys(directoryPages) as DirectoryKind[];
+  return directories.flatMap(kind => getDirectory(kind).map(entry => ({
+    params: { directory: kind, slug: entry.slug },
+    props: { kind, entry, directoryLabel: directoryPages[kind].seo.title },
+  })));
+}) satisfies GetStaticPaths;
+
+const { kind, entry, directoryLabel } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+const hero = directoryPages[kind].sections.find(section => section.type === 'hero');
+const entries = getDirectory(kind);
+const breadcrumbs = [
+  { href: `/${kind}`, label: directoryLabel },
+  { href: directoryEntryHref(kind, entry.slug), label: entry.label },
+];
+---
+<Base seo={{ title: entry.label, description: entry.intro }} {breadcrumbs}>
+  <div class="business-page">
+    {hero && <BusinessHero title={hero.title} intro={hero.intro} artwork={kind} />}
+    <nav id="directory-tabs" class="section-tabs tabs" aria-label={directoryLabel}>
+      <div class="tab-list">
+        {entries.map(item => (
+          <a
+            href={directoryEntryHref(kind, item.slug)}
+            aria-current={item.slug === entry.slug ? 'page' : undefined}
+          >{item.label}</a>
+        ))}
+      </div>
+    </nav>
+    <Directory {kind} {entry} />
+  </div>
+</Base>
+
+<style>
+  #directory-tabs { border-block-end: 0; }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('#directory-tabs .tab-list');
+  const current = list?.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+
+  current?.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    window.scrollTo(0, 0);
+  });
+
+  if (list && current && list.scrollWidth > list.clientWidth) {
+    const row = list.getBoundingClientRect();
+    const tab = current.getBoundingClientRect();
+    if (tab.left < row.left || tab.right > row.right) {
+      list.scrollLeft += tab.left - row.left - (row.width - tab.width) / 2;
+    }
+  }
+</script>

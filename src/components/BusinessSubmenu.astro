@@ -32,7 +32,7 @@ const { id, href, label, columns, current } = Astro.props;
     inset: 100% 0 auto;
     max-height: calc(100dvh - var(--header));
     overflow: auto;
-    background: var(--surface);
+    background: var(--navy);
     border-block: 1px solid var(--line);
     box-shadow: 0 1.25rem 2.5rem rgb(1 9 24 / .28);
   }
@@ -48,13 +48,11 @@ const { id, href, label, columns, current } = Astro.props;
     min-height: 44px;
     gap: .65rem;
     padding-block-end: .65rem;
-    border-block-end: 1px solid var(--line);
     font-size: clamp(1.45rem, 2.35vw, 2.65rem);
     letter-spacing: -.035em;
     line-height: 1.12;
     text-decoration: none;
   }
-  .submenu-overview:hover, .submenu-overview:focus-visible { border-color: var(--accent); }
   .submenu-overview :global(.arrow) { width: 1.05rem; height: 1.05rem; color: var(--accent); }
   @media (max-width: 1099px) {
     .business-submenu { position: static; max-height: none; overflow: visible; box-shadow: none; border-block: 0; margin-block: .55rem 1.1rem; }

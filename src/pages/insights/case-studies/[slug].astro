@@ -4,7 +4,6 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Media from '../../../components/Media.astro';
 import Metrics from '../../../components/Metrics.astro';
 import EditorialCard from '../../../components/EditorialCard.astro';
-import BannerCTA from '../../../components/BannerCTA.astro';
 import { capabilityLabel, caseHref, getCases, previewContent, serviceLabel, tabLink } from '../../../lib/content';
 import type { CaseStudy } from '../../../content/models';
 export function getStaticPaths() {
@@ -23,12 +22,6 @@ const caseStudyInterludes: Record<string, string> = {
   gerdau: 'industries-hero',
   econocom: 'cloud-technology',
 };
-const prompts: Record<string, string> = {
-  'bollore-logistics': 'SAP staffing',
-  cepsa: 'SAP staffing',
-  gerdau: 'SAP roll-outs',
-  econocom: 'SAP delivery',
-};
 const fields = [
   { title: 'Client', value: item.client },
   { title: 'Sector', value: item.sector },
@@ -39,10 +32,10 @@ const fields = [
   <div class="case-breadcrumb-band">
     <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
   </div>
-  <article>
+  <article class="case-study">
     <header class="wrap page-hero detail-hero case-hero">
       <div class="case-hero-copy stack">
-        <p class="metadata case-sector-label">{item.sector.toUpperCase()}</p>
+        <p class="eyebrow">{item.sector}</p>
         <h1>{item.title}</h1>
         <p class="lead">{item.intro}</p>
         {item.status === 'draft' && <p class="help">Draft case study for review.</p>}
@@ -89,26 +82,33 @@ const fields = [
       </section>
     </div>
   </article>
-  {others.length > 0 && <section class="wrap section stack">
+  {others.length > 0 && <section class="wrap section stack case-related">
     <h2>Related cases</h2>
     <div class="editorial-grid">{others.map(other => <EditorialCard title={other.title} href={caseHref(other.slug)} media={other.media} category={other.sector} isCaseStudy />)}</div>
   </section>}
-  <BannerCTA id={`${item.slug}-project`} title={prompts[item.slug] ?? 'Start a project'} link={{ label: 'Contact us', href: '/contact?type=client' }} />
 </Base>
 <style>
+  .case-study { --case-section-gap: clamp(2.75rem, 6vw, 5.5rem); }
+  .case-study .case-hero {
+    padding-block: clamp(2.5rem, 5vw, 5rem) clamp(1.75rem, 3.75vw, 3.5rem);
+  }
+  .case-hero-copy { gap: clamp(.85rem, 1.6vw, 1.45rem); }
+  .case-study .case-summary { padding-block: var(--case-section-gap) 0; }
+  .case-study .detail-body { padding-block: var(--case-section-gap); gap: var(--case-section-gap); }
+  .case-related { padding-block-start: 0; }
   .case-facts { display: grid; grid-template-columns: 1fr 1fr 1.8fr 1.2fr; gap: 1.2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
   .case-facts dt { color: var(--soft); font-size: .875rem; }
   .case-facts dd { margin-top: .25rem; }
-  .case-sector-label { font-weight: 700; }
-  .case-summary { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+  .case-summary { display: grid; gap: clamp(1rem, 2.25vw, 1.75rem); }
   .case-summary h2 { font: 600 clamp(2rem, 3.3vw, 3rem)/1.1 var(--sans); letter-spacing: -.04em; }
-  .case-summary ul { display: grid; gap: clamp(1.75rem, 3.2vw, 2.8rem); max-width: 76ch; list-style: none; margin: 0; padding: 0; }
+  .case-summary ul { display: grid; gap: clamp(.85rem, 1.75vw, 1.5rem); max-width: 76ch; list-style: none; margin: 0; padding: 0; }
   .case-summary li { position: relative; padding-inline-start: 1.65rem; font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.6; }
   .case-summary li::before { content: ''; position: absolute; inset: .62em auto auto 0; width: .55rem; height: .55rem; background: var(--accent); }
   .case-summary strong { font-weight: 600; }
-  .case-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .3fr); align-items: start; gap: clamp(2rem, 5vw, 6rem); }
-  .case-hero-copy h1 { max-width: 17ch; font-size: clamp(2.8rem, 5vw, 4.75rem); }
-  .case-authors { justify-self: end; width: 100%; max-width: 20rem; padding-block-start: clamp(3.5rem, 7vw, 7rem); }
+  .case-hero { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
+  .case-hero:has(.case-authors) { grid-template-columns: minmax(0, 1fr) minmax(12rem, .28fr); }
+  .case-hero-copy h1 { max-width: 19ch; font-size: clamp(3rem, 6.4vw, 6.5rem); overflow-wrap: anywhere; }
+  .case-authors { justify-self: end; width: 100%; max-width: 20rem; padding-block-start: clamp(1.5rem, 3.5vw, 3.5rem); }
   .case-authors-label { margin: 0 0 1.5rem; color: var(--soft); font-size: .82rem; font-weight: 600; letter-spacing: .09em; }
   .case-authors ul { display: grid; gap: clamp(1.2rem, 2vw, 1.8rem); list-style: none; margin: 0; padding: 0; }
   .case-authors li { display: grid; justify-items: start; gap: .25rem; }
@@ -122,7 +122,7 @@ const fields = [
   .case-interlude { aspect-ratio: 2.35; }
   @media (max-width: 700px) {
     .case-facts { grid-template-columns: 1fr 1fr; }
-    .case-hero { grid-template-columns: minmax(0, 1fr); }
+    .case-hero:has(.case-authors) { grid-template-columns: minmax(0, 1fr); }
     .case-authors { justify-self: start; max-width: none; padding-block-start: 0; }
     .case-authors-label { margin-bottom: .65rem; }
     .case-authors ul { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem 1rem; }

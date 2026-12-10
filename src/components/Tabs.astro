@@ -72,14 +72,19 @@ const { items, param = 'tab', label, layout } = Astro.props;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         select(index, true);
+        if (vertical) window.scrollTo(0, 0);
       });
       tab.addEventListener('keydown', (event) => {
+        if (event.key === ' ') {
+          event.preventDefault();
+          tab.click();
+          return;
+        }
         const directions: Record<string, number> = {
           [vertical ? 'ArrowDown' : 'ArrowRight']: (index + 1) % tabs.length,
           [vertical ? 'ArrowUp' : 'ArrowLeft']: (index - 1 + tabs.length) % tabs.length,
           Home: 0,
           End: tabs.length - 1,
-          ' ': index,
         };
         const next = directions[event.key];
         if (next === undefined) return;

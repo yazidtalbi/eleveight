@@ -8,12 +8,14 @@ import { previewContent } from '../lib/content';
 import { getLocale } from '../content/locales';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-interface Props { seo?: SEO; breadcrumbs?: Link[]; noindex?: boolean; schema?: object[] }
+import HeroStars from '../components/HeroStars.astro';
+import HomeCTA from '../components/HomeCTA.astro';
+interface Props { seo?: SEO; breadcrumbs?: Link[]; noindex?: boolean; schema?: object[]; footerCta?: boolean }
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const locale = getLocale(path);
 const landing = path === '/' || path === '/fr';
 const adobeFontsProjectId = import.meta.env.PUBLIC_ADOBE_FONTS_PROJECT_ID;
-const { seo = pageSEO[path], breadcrumbs, noindex, schema = [] } = Astro.props;
+const { seo = pageSEO[path], breadcrumbs, noindex, schema = [], footerCta = true } = Astro.props;
 const title = path === '/' ? seo.title : `${seo.title} | ${site.name}`;
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 const social = new URL(seo.social ?? site.brand.social, Astro.site ?? Astro.url.origin).href;
@@ -59,15 +61,20 @@ if (Astro.site && path === '/') data.push({
     <a class="skip-link" href="#main-content">{locale === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
     <Header />
     <main id="main-content"><slot /></main>
-    <Footer />
+    {(Astro.slots.has('footer-cta') || footerCta) ? <div class="page-end">
+      {Astro.slots.has('footer-cta') ? <slot name="footer-cta" /> : <HomeCTA {locale} />}
+      <Footer><HeroStars /></Footer>
+    </div> : <Footer />}
   </body>
 </html>
 <script>
   import Lenis from 'lenis';
   import { initScrollReveal } from '../lib/scroll-reveal';
 
-  const main = document.querySelector<HTMLElement>('#main-content');
-  const stopReveal = main && initScrollReveal(main);
+  const revealRoot = document.body.classList.contains('landing-page')
+    ? document.body
+    : document.querySelector<HTMLElement>('#main-content');
+  const stopReveal = revealRoot && initScrollReveal(revealRoot);
 
   const scroll = new Lenis({
     autoRaf: true,

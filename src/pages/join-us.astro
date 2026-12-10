@@ -2,15 +2,58 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Action from '../components/Action.astro';
-import CareerValueIllustration from '../components/CareerValueIllustration.astro';
-import BannerCTA from '../components/BannerCTA.astro';
+import Arrow from '../components/Arrow.astro';
+import PurposeValueIllustration from '../components/PurposeValueIllustration.astro';
 import Media from '../components/Media.astro';
-import { getTeam, getTestimonials } from '../lib/content';
+import { getJobs, getTeam, getTestimonials, previewContent } from '../lib/content';
 import { site } from '../content/site';
 
 const profiles = getTeam();
 const testimonials = getTestimonials();
-const positions = { label: 'View open positions', href: site.recruitment };
+const publishedJobs = getJobs();
+const showPreviewJobs = previewContent && publishedJobs.length === 0;
+const jobs = showPreviewJobs ? [
+  {
+    title: 'Cloud Solutions Architect',
+    location: 'Paris · Hybrid',
+    contract: 'Permanent',
+    description: [
+      'Help a technology team move business applications to the cloud while keeping everyday operations running. You’ll work with product owners, platform engineers, and security specialists to understand how current systems fit together and decide which workloads to move first.',
+      'You’ll document the target architecture, review network and identity requirements, and agree on recovery and availability goals with each application team. During delivery, you’ll guide the engineers building shared infrastructure, review their designs, and help teams rehearse cutovers and rollbacks before moving production traffic.',
+      'The role suits someone who has led a migration on Azure or AWS and can explain the trade-offs between managed services and self-managed infrastructure. Experience with infrastructure as code, identity and access management, and cloud cost monitoring will help you turn design decisions into systems the operations team can run.',
+    ].join('\n\n'),
+  },
+  {
+    title: 'Data Engineer',
+    location: 'Casablanca · Hybrid',
+    contract: 'Permanent',
+    description: [
+      'Build the pipelines that bring operational data into a shared analytics platform. You’ll work with analysts, software engineers, and the teams that own source systems to understand where the data comes from, how often it changes, and which reports depend on it.',
+      'Your work will include developing batch ingestion and transformation jobs, writing checks for missing records and schema changes, and making failed runs easier to diagnose. You’ll document the datasets you publish and agree on ownership and refresh schedules with the people who use them. You’ll also help the team improve older pipelines where repairs or manual work take up too much time.',
+      'You should be comfortable writing and reviewing SQL and Python, investigating data discrepancies, and working with a cloud data warehouse. Experience with orchestration tools such as Airflow and transformation frameworks such as dbt is helpful.',
+    ].join('\n\n'),
+  },
+  {
+    title: 'SAP S/4HANA Consultant',
+    location: 'Paris · Hybrid',
+    contract: 'Freelance',
+    description: [
+      'Support a finance team preparing to move to SAP S/4HANA. You’ll work with finance leads, process owners, and the implementation team to understand how the business handles its general ledger, invoices, payments, and month-end close.',
+      'You’ll lead workshops to confirm requirements, document decisions, and configure the agreed finance processes. As testing begins, you’ll help users write realistic scenarios, investigate defects, and validate the results of trial data migrations. Near go-live, you’ll support reconciliation checks and prepare practical handover notes for the people who will maintain the system.',
+      'We’re looking for experience with SAP FI and at least one S/4HANA implementation or rollout. You should be able to explain how a configuration change affects downstream reporting and work with integration teams when issues cross module boundaries. Familiarity with multi-entity rollouts is useful.',
+    ].join('\n\n'),
+  },
+  {
+    title: 'Cybersecurity Analyst',
+    location: 'Casablanca · On-site',
+    contract: 'Permanent',
+    description: [
+      'Help a security operations team monitor its systems and respond to suspicious activity. You’ll review alerts from endpoint, identity, and network tools, collect relevant evidence, and decide which findings need to be escalated to incident responders.',
+      'In a typical week, you’ll investigate unusual sign-ins or changes to privileged accounts, write incident timelines, and follow up with IT teams on remediation. You’ll also review recurring alerts with detection engineers to reduce false positives and update response playbooks as the team learns from real incidents.',
+      'The role calls for a grounding in networking, operating systems, and identity services, plus experience working with a SIEM or endpoint detection platform. Clear notes matter here. Other teams should be able to understand what you observed, what you ruled out, and what they need to do next.',
+    ].join('\n\n'),
+  },
+] : publishedJobs;
 const application = '/contact?type=talent';
 const values = [
   { illustration: 'impact', title: 'Impact', text: 'Work on technology projects where your expertise can make a difference.' },
@@ -21,8 +64,42 @@ const values = [
 ---
 <Base>
   <PageHero title="Careers" intro="Bring your expertise to technology projects that fit your skills and where you want to go next. Explore permanent roles and freelance assignments, with an Eleveight contact who stays in touch after you start." media="home-careers" class="page-hero-open-frame">
-    <div class="actions"><Action {...positions} /><Action href={application} label="Spontaneous application" variant="outline" arrow={false} /></div>
+    <div class="actions"><Action href="#open-positions" label="View open positions" /><Action href={application} label="Spontaneous application" variant="outline" arrow={false} /></div>
   </PageHero>
+
+  <section id="open-positions" class="wrap section stack" aria-labelledby="open-positions-title">
+    <h2 id="open-positions-title">Open positions</h2>
+    {jobs.length > 0 ? (
+      <div class="job-list">
+        <div class="job-columns" aria-hidden="true">
+          <span>Position</span><span>Location</span><span>Type</span>
+        </div>
+        {jobs.map(job => <details class="job-row" name="open-positions">
+          <summary class="job-summary">
+            <span class="job-title">{job.title}</span>
+            <span class="job-location">{job.location}</span>
+            <span class="job-contract">{job.contract}</span>
+            <span class="job-toggle"><Arrow direction="down" /></span>
+          </summary>
+          <div class="job-details">
+            <div class="stack">
+              {job.description && <div class="flow">
+                {job.description.trim().split(/\r?\n\s*\r?\n/).map(paragraph => <p>{paragraph}</p>)}
+              </div>}
+              {'application' in job
+                ? <a href={job.application} class="action action-solid job-apply" aria-label={`Apply for ${job.title}`}>Apply <Arrow /></a>
+                : <button type="button" class="action action-solid job-apply" disabled>Apply <Arrow /></button>}
+            </div>
+          </div>
+        </details>)}
+      </div>
+    ) : (
+      <div class="stack">
+        <p>Browse current openings and apply on our recruitment portal.</p>
+        <Action href={site.recruitment} label="Browse jobs" />
+      </div>
+    )}
+  </section>
 
   <section class="wrap section stack team-life" aria-labelledby="team-life">
     <h2 id="team-life">Team Life</h2>
@@ -50,24 +127,82 @@ const values = [
     <h2 id="working-with-us">Working With Us</h2>
     <div class="values-grid">
       {values.map(({ illustration, title, text }) => <article class="stack">
-        <CareerValueIllustration name={illustration} />
+        <PurposeValueIllustration name={illustration} />
         <h3>{title}</h3>
         <p>{text}</p>
       </article>)}
     </div>
   </section>
-
-  <BannerCTA id="open-positions" title="Open Roles" text="Browse the latest roles and apply directly on Eleveight’s recruitment site." link={positions} />
 </Base>
 <style>
   .team-life, .career-values { gap: clamp(1.15rem, 2.4vw, 2.5rem); }
   .team-stories, .values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.1rem, 3vw, 3rem); }
+  .values-grid {
+    --value-illustration-width: clamp(3.5rem, 5.5vw, 4.75rem);
+    --value-illustration-color: var(--navy);
+    --value-illustration-highlight: var(--navy);
+  }
   .team-stories article, .values-grid article { align-content: start; gap: .75rem; }
   .team-stories :global(.media) { aspect-ratio: 1.9; }
   .team-stories h3 { font-size: var(--heading-card); }
-  .values-grid article { background: var(--surface); padding: clamp(1.25rem, 3.8vw, 3.8rem); }
+  .values-grid article { background: var(--soft); color: var(--navy); padding: clamp(1.25rem, 3.8vw, 3.8rem); }
+  .values-grid p { color: inherit; }
   .values-grid h3 { font-size: var(--heading-card); }
+  .job-list {
+    --job-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .55fr) 2rem;
+  }
+  .job-columns, .job-summary, .job-details {
+    display: grid;
+    grid-template-columns: var(--job-columns);
+    column-gap: clamp(.75rem, 2vw, 2rem);
+  }
+  .job-columns {
+    padding-block: .9rem;
+    border-block-end: 1px solid var(--line);
+    color: var(--soft);
+    font-size: .8rem;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .job-row { border-block-end: 1px solid var(--line); }
+  .job-summary {
+    align-items: center;
+    min-height: 4.75rem;
+    padding-block: 1.15rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .job-summary::-webkit-details-marker { display: none; }
+  .job-summary:focus-visible { outline-offset: -2px; }
+  .job-title { font-weight: 600; }
+  .job-location { color: var(--muted); }
+  .job-contract { color: var(--soft); font-size: .875rem; }
+  .job-toggle {
+    display: grid;
+    justify-self: end;
+    place-items: center;
+    width: 1.85rem;
+    aspect-ratio: 1;
+    color: var(--soft);
+  }
+  .job-summary:hover .job-title, .job-row[open] .job-title { color: var(--accent); }
+  .job-row[open] .job-toggle { color: var(--ink); }
+  .job-row[open] .job-toggle :global(.arrow) { rotate: -90deg; }
+  .job-details { padding-block: .45rem clamp(1.4rem, 3vw, 2.4rem); }
+  .job-details > div { grid-column: 2 / -1; }
+  .job-apply { min-inline-size: min(7rem, 24vw); }
+  .job-apply:disabled, .job-apply:disabled:hover { cursor: default; border-color: transparent; }
   @media (max-width: 660px) {
     .team-stories, .values-grid { grid-template-columns: 1fr; }
+    .job-columns { display: none; }
+    .job-summary {
+      grid-template-columns: minmax(0, 1fr) auto 2rem;
+      gap: .25rem .6rem;
+    }
+    .job-title { grid-column: 1 / 3; }
+    .job-location { grid-column: 1; font-size: .875rem; }
+    .job-contract { grid-column: 2; }
+    .job-toggle { grid-column: 3; grid-row: 1 / 3; }
+    .job-details { display: block; }
   }
 </style>

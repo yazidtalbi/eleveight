@@ -15,7 +15,13 @@ const contact = { href: '/contact', label: fr ? 'Contact' : 'Contact us', curren
 ---
 <header class:list={['site-header', { 'landing-header': landing }]}>
   <div class="header-inner">
-    <a href={fr ? '/fr' : '/'} class="brand" aria-label={fr ? 'Accueil Eleveight' : 'Eleveight home'}><img {...site.brand.logo} alt="Eleveight" /></a>
+    <div class="brand header-brand">
+      <a class="header-brand-link" href={fr ? '/fr' : '/'} aria-label={fr ? 'Accueil Eleveight' : 'Eleveight home'}></a>
+      <span class="header-brand-artwork" aria-hidden="true">
+        <img class="header-brand-wordmark" {...site.brand.logo} alt="" />
+        <img class="header-brand-mark" {...site.brand.logo} alt="" />
+      </span>
+    </div>
     <button class="menu-toggle" type="button" data-close={fr ? 'Fermer' : 'Close'} aria-controls="site-navigation" aria-expanded="false">
       <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
     </button>
@@ -48,7 +54,58 @@ const contact = { href: '/contact', label: fr ? 'Contact' : 'Contact us', curren
     </div>
   </div>
 </header>
+<div class="submenu-backdrop" aria-hidden="true"></div>
 <noscript><style>@media (max-width:1099px) { .site-header { position: static; margin: 0; } .header-inner { display: block; padding-block: 1rem; } .menu-toggle { display: none; } #site-navigation { position: static; display: block; max-height: none; padding: 0 0 1rem; } }</style></noscript>
+<style>
+  .site-header.submenu-is-open { background: var(--navy); }
+  .submenu-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    background: rgb(0 0 0 / .55);
+  }
+  .submenu-is-open + .submenu-backdrop { display: block; }
+
+  .header-brand {
+    --compact-brand-width: max(44px, calc(var(--brand-width) * .35));
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  .header-brand-link { position: absolute; inset: 0; }
+  .header-brand-artwork { display: grid; width: var(--brand-width); pointer-events: none; }
+  .header-brand-artwork img { grid-area: 1 / 1; width: 100%; }
+  .header-brand-mark { display: none; }
+
+  @media (hover: hover) {
+    .header-brand-link { inset-inline-end: auto; width: var(--compact-brand-width); }
+    .header-brand-link:is(:hover, :focus-visible) { width: 100%; }
+
+    /* Split the original artwork around the blue 8 so it can move on its own. */
+    .header-brand-mark {
+      display: block;
+      clip-path: inset(0 32.5% 55% 52%);
+      transform-origin: 59.8% 23.3%;
+      transform: translate(-43%, 27%) scale(2);
+      transition: transform .42s var(--ease);
+    }
+    .header-brand-wordmark {
+      clip-path: polygon(0 0, 52% 0, 52% 45%, 67.5% 45%, 67.5% 0, 100% 0, 100% 100%, 0 100%);
+      opacity: 0;
+      translate: 0 .2rem;
+      transition: opacity .28s var(--ease), translate .36s var(--ease);
+    }
+    .header-brand-link:is(:hover, :focus-visible) + .header-brand-artwork .header-brand-mark { transform: none; }
+    .header-brand-link:is(:hover, :focus-visible) + .header-brand-artwork .header-brand-wordmark { opacity: 1; translate: none; }
+  }
+
+  @media (min-width: 1100px) and (hover: hover) {
+    .header-brand { width: var(--compact-brand-width); transition: width .42s var(--ease); }
+    .header-brand:has(.header-brand-link:is(:hover, :focus-visible)) { width: var(--brand-width); }
+  }
+</style>
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const nav = document.querySelector<HTMLElement>('#site-navigation');

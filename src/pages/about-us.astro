@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Media from '../components/Media.astro';
 import Metrics from '../components/Metrics.astro';
-import BannerCTA from '../components/BannerCTA.astro';
 import AboutPurpose from '../components/AboutPurpose.astro';
 import TeamDirectory from '../components/TeamDirectory.astro';
 import { site, statistics } from '../content/site';
@@ -11,16 +10,22 @@ import { site, statistics } from '../content/site';
 <Base>
   <div class="about-page">
     <PageHero title="About Eleveight" intro="Eleveight is a technology consulting and talent firm working with companies on transformation projects from Paris and Casablanca." media="home-about" class="about-hero page-hero-open-frame page-hero-image-first" />
-    <section class="wrap section stack" aria-labelledby="origins">
-      <div class="stack">
-        <h2 id="origins">Origins</h2>
-        <p class="lead origins-intro">Eleveight brings together experience in technology consulting and specialist recruitment. Omar Lahbabi and Zine Megzari founded the company to help businesses find the people and expertise they need for transformation projects.</p>
+    <div class="wrap section stack">
+      <div class="about-story">
+        <section class="stack" aria-labelledby="origins">
+          <h2 id="origins">Origins</h2>
+          <p class="lead">Eleveight was founded at the intersection of technology consulting and specialist recruitment. Our founders saw that transformation programmes rarely fail for lack of vision, but for lack of the right expertise at the right moment. We built Eleveight to close that gap.</p>
+        </section>
+        <section class="stack" aria-labelledby="approach">
+          <h2 id="approach">Approach</h2>
+          <p class="lead">We support organisations through technology consulting, tailored solutions and specialist talent. Each service stands on its own, and together they give clients a single partner from the first decision to the final deployment.</p>
+        </section>
       </div>
       <Metrics items={statistics} />
-    </section>
+    </div>
     <TeamDirectory />
     <AboutPurpose />
-    <section class="wrap section stack" aria-labelledby="offices">
+    <section class="wrap section stack offices-section" aria-labelledby="offices">
       <p id="offices" class="lead offices-intro">We build technology teams from Paris and Casablanca.</p>
       <div class="offices">
         {site.offices.map(office => <article class="office-location">
@@ -32,30 +37,48 @@ import { site, statistics } from '../content/site';
         </article>)}
       </div>
     </section>
-    <BannerCTA id="company-news" title="Company news" link={{ label: 'Eleveight on LinkedIn', href: site.contact.linkedIn }} />
   </div>
 </Base>
 <style>
-  .about-page {
+  :global(body:has(> main > .about-page)) {
     --about-section-gap: clamp(3rem, 6vw, 6rem);
+  }
+  .about-page {
     display: grid;
     gap: var(--about-section-gap);
+    padding-block-start: var(--about-section-gap);
+  }
+  :global(body:has(> main > .about-page) > .page-end > .cta-banner) {
     padding-block: var(--about-section-gap);
   }
-  .about-page > :global(section:is(.section, .page-hero, .about-purpose)) { padding-block: 0; }
-  .origins-intro { max-width: 35rem; }
+  :global(body:has(> main > .about-page) > .page-end > .site-footer > .wrap) {
+    padding-block-start: 0;
+  }
+  .about-page > :global(:is(.section, .page-hero, .about-purpose)) { padding-block: 0; }
+  .about-story { display: flex; gap: clamp(1.5rem, 5vw, 5rem); }
+  .about-story > section { flex: 1; min-width: 0; }
+  @media (width > 640px) {
+    .about-story > section + section { margin-block-start: clamp(2rem, 5vw, 5rem); }
+  }
+  .offices-section { justify-items: center; }
   .offices-intro {
     max-width: 40ch;
-    color: var(--ink);
-    font-family: var(--heading-font);
+    color: #fff;
+    opacity: .5;
+    font-family: var(--sans);
     font-size: clamp(1.4rem, 2.5vw, 2.3rem);
     font-weight: var(--heading-weight);
     line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
   }
-  .offices { display: flex; flex-wrap: wrap; gap: 2.25rem clamp(1.5rem, 5vw, 5rem); }
+  .offices { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.25rem clamp(1.5rem, 5vw, 5rem); max-width: 100%; }
   .office-location { display: grid; grid-template-columns: clamp(4rem, 11vw, 9rem) minmax(0, 1fr); align-items: center; gap: clamp(.8rem, 2vw, 1.75rem); }
   .office-location :global(.media) { aspect-ratio: 1.45; }
   .office-location h3 { font-size: clamp(2.5rem, 6vw, 6.25rem); line-height: .95; overflow-wrap: anywhere; }
   .office-location p { margin-top: .45rem; font-size: .9375rem; }
-  @media (max-width: 640px) { .offices { display: grid; grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .about-story { flex-direction: column; }
+    .offices { display: grid; grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

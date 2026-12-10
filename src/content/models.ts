@@ -21,7 +21,7 @@ export type Entry = {
   heading: string;
   intro: string;
   media: string;
-  sections: { title: string; layout?: 'specialists' | 'scope'; items: { title?: string; text: string; summary?: string }[] }[];
+  sections: { title: string; layout?: 'specialists' | 'scope' | 'process'; items: { title?: string; text: string; summary?: string }[] }[];
   cases?: string[];
   capabilities?: string[];
   related?: string[];

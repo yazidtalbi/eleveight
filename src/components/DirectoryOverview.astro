@@ -1,0 +1,90 @@
+---
+import Action from './Action.astro';
+import Media from './Media.astro';
+import Tabs from './Tabs.astro';
+import { directoryEntryHref, getDirectory, type Directory } from '../lib/content';
+
+interface Props { kind: Directory }
+const { kind } = Astro.props;
+const entries = getDirectory(kind);
+const labels = { services: 'Services', capabilities: 'Capabilities', industries: 'Industry sectors' };
+---
+<div class="wrap directory-overview">
+  <Tabs layout="vertical" items={entries} label={labels[kind]}>
+    {entries.map(entry => (
+      <section id={`panel-${entry.slug}`} class="sector-panel">
+        <div class="sector-overview">
+          <div class="sector-copy">
+            <h2>{entry.heading}</h2>
+            <p class="lead">{entry.intro}</p>
+            <Action href={directoryEntryHref(kind, entry.slug)} label="Read more" variant="text" />
+          </div>
+          <Media id={entry.media} class="sector-panorama" sizes="(max-width: 740px) 90vw, min(46vw, 44rem)" />
+        </div>
+      </section>
+    ))}
+  </Tabs>
+</div>
+
+<style>
+  .directory-overview { --selector-gap: clamp(2rem, 7vw, 7rem); }
+  .directory-overview :global(.vertical-tabs) { overflow-anchor: none; }
+  .directory-overview :global(.vertical-tabs > .tabs) { border: 0; }
+  .directory-overview :global(.vertical-tabs > .tabs:not(:has([role='tablist']))) { position: static; }
+  .directory-overview :global(.vertical-tabs .tab-list) {
+    --tab-marker-offset: 1.2rem;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .35rem;
+    width: 100%;
+    max-block-size: calc(100dvh - var(--header));
+    overflow-y: auto;
+    padding-inline-start: var(--tab-marker-offset);
+  }
+  .directory-overview :global(.vertical-tabs .tab-list a) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-block: .4rem;
+    border: 0;
+    font: var(--heading-weight) clamp(1.25rem, 2.15vw, 2rem)/1.15 var(--heading-font);
+  }
+  .directory-overview :global(.vertical-tabs .tab-list a[aria-selected='false']) { color: color-mix(in srgb, var(--muted) 62%, var(--navy)); }
+  .directory-overview :global(.vertical-tabs .tab-list a:is([aria-selected='true'], :hover, :focus-visible)) { color: var(--ink); }
+  .directory-overview :global(.vertical-tabs .tab-list a[aria-selected='true']::before) {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--tab-marker-offset));
+    width: .4rem;
+    aspect-ratio: 1;
+    background: var(--accent);
+    pointer-events: none;
+  }
+  .sector-panel { padding-block: clamp(1.5rem, 4vw, 3rem) var(--directory-space); scroll-margin-top: 2rem; }
+  .sector-overview {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+  .sector-copy { display: grid; justify-items: start; gap: clamp(.7rem, 1.45vw, 1.4rem); }
+  .sector-copy h2 { font-size: var(--heading-section); line-height: 1.01; text-wrap: pretty; }
+  .sector-copy .lead { max-width: 33ch; }
+  .sector-overview :global(.sector-panorama) { aspect-ratio: 1.65; }
+
+  @media (max-width: 740px) {
+    .directory-overview :global(.vertical-tabs .tab-list) { max-block-size: 45dvh; }
+  }
+
+  @media (min-width: 741px) {
+    .directory-overview :global(.vertical-tabs:has([role='tablist'])) {
+      display: grid;
+      grid-template-columns: minmax(0, .43fr) minmax(0, .57fr);
+      column-gap: var(--selector-gap);
+      align-items: start;
+    }
+    :global(.vertical-tabs:has([role='tablist'])) > .sector-panel {
+      grid-column: 2;
+      padding-block-start: 0;
+    }
+  }
+</style>

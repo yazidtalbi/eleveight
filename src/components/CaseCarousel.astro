@@ -1,11 +1,11 @@
 ---
 import type { CaseStudy, Locale } from '../content/models';
+import { caseSummariesFr } from '../content/home-fr';
 import { caseHref } from '../lib/content';
 import Action from './Action.astro';
 import Arrow from './Arrow.astro';
 import Media from './Media.astro';
 interface Props { items: CaseStudy[]; locale?: Locale; nested?: boolean }
-import { caseSummariesFr } from '../content/home-fr';
 const { items, locale, nested } = Astro.props;
 const fr = locale === 'fr';
 const Heading = nested ? 'h3' : 'h2';
@@ -16,14 +16,19 @@ const SlideHeading = nested ? 'h4' : 'h3';
     <Heading>{fr ? <>Études <em>de cas</em></> : <>Case <em>studies</em></>}</Heading>
   </div>
   <div class="case-track" aria-live="polite">
-    {items.map(item => <article class="case-slide image-zoom">
-      <Media id={item.media} alt={fr && item.slug === 'bollore-logistics' ? 'Porte-conteneurs et grues dans un port au crépuscule' : undefined} />
-      <div class="case-copy stack">
-        <SlideHeading>{fr && caseSummariesFr[item.slug] ? caseSummariesFr[item.slug].title : !nested && item.slug === 'bollore-logistics' ? 'Inside Bolloré Logistics' : item.title}</SlideHeading>
-        <p>{fr && caseSummariesFr[item.slug] ? caseSummariesFr[item.slug].intro : item.slug === 'bollore-logistics' ? 'What does it take to keep freight moving across borders? Explore the people and technology behind a global logistics network.' : item.intro}</p>
-        <Action href={caseHref(item.slug)} label={fr ? 'Lire en anglais' : 'Read case study'} variant="text" />
-      </div>
-    </article>)}
+    {items.map(item => {
+      const summary = fr ? caseSummariesFr[item.slug] : undefined;
+      const bollore = item.slug === 'bollore-logistics';
+      return <article class="case-slide image-zoom">
+        <Media id={item.media} alt={fr && bollore ? 'Porte-conteneurs et grues dans un port au crépuscule' : undefined} />
+        <div class="case-copy stack">
+          <p class="eyebrow">{summary?.sector ?? (bollore ? 'Supply chain & logistics' : item.sector)}</p>
+          <SlideHeading>{summary?.title ?? (bollore ? 'Inside Bolloré Logistics' : item.title)}</SlideHeading>
+          <p class="case-intro">{summary?.intro ?? (bollore ? 'What does it take to keep freight moving across borders? Explore the people and technology behind a global logistics network.' : item.intro)}</p>
+          <Action href={caseHref(item.slug)} label={fr ? 'Lire en anglais' : 'Read case study'} variant="text" />
+        </div>
+      </article>;
+    })}
   </div>
   {items.length > 1 && <div class="cases-controls" hidden>
     <button type="button" data-step="-1" aria-label={fr ? 'Étude précédente' : 'Previous case study'}><Arrow direction="left" /></button>
@@ -51,17 +56,35 @@ const SlideHeading = nested ? 'h4' : 'h3';
   }
 </script>
 <style>
+  .cases { --heading-tracking: -2px; }
   .cases-heading { margin-bottom: clamp(1.15rem, 2.5vw, 2.55rem); }
   .cases-controls { display: flex; justify-content: end; gap: .65rem; margin-block-start: 1rem; }
-  .cases-heading :is(h2, h3) { font-size: var(--heading-section); }
-  button { display: grid; place-content: center; width: 2.8rem; height: 2.8rem; background: transparent; border: 1px solid var(--line); }
-  button:hover { color: var(--accent); border-color: var(--accent); }
-  .case-slide { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
+  .cases-heading :is(h2, h3) { font-size: var(--heading-section); line-height: .98; }
+  button {
+    display: grid;
+    place-content: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--soft) 18%, transparent);
+    transition: color .22s var(--ease), border-color .24s var(--ease);
+  }
+  button:hover, button:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .case-slide {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--soft) 18%, transparent);
+    overflow: hidden;
+    transition: border-color .24s var(--ease);
+  }
+  .case-slide:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
   .case-slide + .case-slide { margin-top: .65rem; }
   .case-slide[hidden] + .case-slide { margin-top: 0; }
   .case-slide :global(.media) { aspect-ratio: 1.49; height: 100%; }
-  .case-copy { padding: clamp(1.15rem, 3vw, 3.4rem); align-content: center; gap: .8rem; }
-  .case-copy :is(h3, h4) { margin: 0; font-size: var(--heading-card); line-height: 1.12; text-wrap: pretty; }
+  .case-copy { padding: clamp(1.15rem, 3vw, 3.4rem); align-content: center; gap: clamp(.85rem, 1.75vw, 1.4rem); }
+  .case-copy :is(h3, h4) { margin: 0; font-size: calc(var(--heading-section) * .83); line-height: 1.07; text-wrap: pretty; }
+  .case-intro { font-size: clamp(.975rem, 1.39vw, 1.2rem); line-height: 1.53; }
   @media (max-width: 650px) {
     .case-slide { grid-template-columns: 1fr; }
     .case-copy { min-height: 14.5rem; }

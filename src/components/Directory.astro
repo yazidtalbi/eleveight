@@ -1,95 +1,83 @@
 ---
-import Tabs from './Tabs.astro';
 import Media from './Media.astro';
 import Action from './Action.astro';
 import Arrow from './Arrow.astro';
-import BannerCTA from './BannerCTA.astro';
 import CaseCarousel from './CaseCarousel.astro';
 import RelatedDirectory from './RelatedDirectory.astro';
-import { process } from '../content/directories';
+import type { Entry } from '../content/models';
 import { type Directory, articleHref, getArticle, getCase, getDirectory } from '../lib/content';
 
-interface Props { kind: Exclude<Directory, 'industries'> }
-const { kind } = Astro.props;
-const entries = getDirectory(kind);
-const industries = getDirectory('industries');
-const isServices = kind === 'services';
+interface Props { kind: Directory; entry: Entry }
+const { kind, entry } = Astro.props;
+const cases = (entry.cases ?? []).flatMap(slug => getCase(slug) ?? []);
+const related = (entry.related ?? []).flatMap(slug => getArticle(slug) ?? []);
+const relatedKind = kind === 'industries' ? 'capabilities' : 'industries';
+const relatedEntries = getDirectory(relatedKind).filter(item =>
+  kind === 'industries' ? entry.capabilities?.includes(item.slug) : item.capabilities?.includes(entry.slug)
+);
+const contact = `/contact?${new URLSearchParams({ type: 'client', ...(kind === 'services' ? { need: entry.slug } : {}) })}`;
 const scopeIcons = [
   'M4 5h6v6H4zM14 13h6v6h-6zM7 11v5h7',
   'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   'M4 14v-3a8 8 0 0 1 16 0v6a4 4 0 0 1-4 4h-4M4 12h4v6H4zM16 12h4v6h-4z',
 ];
+const processIcons = [
+  'M15.5 15.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
+  'M4 5h16v14H4zM8 10h8m-8 4h5',
+  'M3 12h5m8 0h5m-6-4 4 4-4 4m-6-8-4 4 4 4',
+  'M4 18h16M6 14l4-4 4 2 5-6m-5 0h5v5',
+];
 ---
-<Tabs layout="strip" items={entries} label={isServices ? 'Services' : 'Capabilities'}>
-  {entries.map(entry => {
-    const cases = (entry.cases ?? []).flatMap(slug => getCase(slug) ?? []);
-    const related = (entry.related ?? []).flatMap(slug => getArticle(slug) ?? []);
-    const sectors = industries.filter(industry => industry.capabilities?.includes(entry.slug));
-    const contact = `/contact?${new URLSearchParams({ type: 'client', ...(isServices ? { need: entry.slug } : {}) })}`;
-    return <section id={`panel-${entry.slug}`} class="directory-panel">
-      <div class="wrap directory-intro">
-        <div class="stack directory-copy">
-          <h2>{entry.heading}</h2>
-          <p class="lead">{entry.intro}</p>
-          <Action href={contact} label="Contact us" variant="text" />
-        </div>
-        <Media id={entry.media} class="directory-visual" sizes="(max-width: 740px) 90vw, min(53vw, 47rem)" />
-      </div>
+<article class="directory-panel">
+  <div class="wrap directory-intro">
+    <div class="stack directory-copy">
+      <h2>{entry.heading}</h2>
+      <p class="lead">{entry.intro}</p>
+      <Action href={contact} label="Contact us" variant="text" />
+    </div>
+    <Media id={entry.media} class="directory-visual" sizes="(max-width: 740px) 90vw, min(53vw, 47rem)" />
+  </div>
 
-      <div class="directory-sections">
-        {entry.sections.map(section => {
-          const specialists = section.layout === 'specialists';
-          return <section class:list={['wrap directory-detail', specialists ? 'editorial-rows-layout' : 'directory-columns']}>
-            {section.title && <h3>{section.title}</h3>}
-            <ul class:list={['editorial-rows-list', { 'directory-scope': section.layout === 'scope' }]} role="list">
-              {section.items.map((item, index) => (
-                <li class="editorial-row">
-                  <div>
-                    {!specialists && <svg class="directory-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                      {section.layout === 'scope'
-                        ? <path d={scopeIcons[index % scopeIcons.length]} />
-                        : index === 1
-                          ? <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></>
-                          : <path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5" />}
-                    </svg>}
-                    {item.title && <h4 class="directory-item-title">{item.title}</h4>}
-                    {item.summary && <p>{item.summary}</p>}
-                    {item.text && <p>{item.text}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>;
-        })}
-        <CaseCarousel items={cases} nested />
-        <RelatedDirectory title="Related Industries" kind="industries" items={sectors} />
-        {related.length > 0 && <section class="wrap editorial-rows-layout directory-list">
-          <h3>Reading</h3>
-          <div class="directory-links">
-            {related.map(item => <a href={articleHref(item.slug)}>{item.title}<Arrow direction="diagonal" /></a>)}
-          </div>
-        </section>}
+  <div class="directory-sections">
+    {entry.sections.map(section => {
+      const specialists = section.layout === 'specialists' && Boolean(section.title);
+      return <section class:list={['wrap directory-detail', specialists ? 'editorial-rows-layout' : 'directory-columns']}>
+        {section.title && <h3>{section.title}</h3>}
+        <ul class:list={['editorial-rows-list', { 'directory-scope': section.layout === 'scope' }]} role="list">
+          {section.items.map((item, index) => (
+            <li class="editorial-row">
+              <div>
+                {!specialists && <svg class="directory-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  {section.layout === 'process'
+                    ? <path d={processIcons[index % processIcons.length]} />
+                    : section.layout === 'scope'
+                    ? <path d={scopeIcons[index % scopeIcons.length]} />
+                    : index === 1
+                      ? <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></>
+                      : <path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5" />}
+                </svg>}
+                {item.title && <h4 class="directory-item-title">{item.title}</h4>}
+                {item.summary && <p>{item.summary}</p>}
+                {item.text && <p>{item.text}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>;
+    })}
+    <CaseCarousel items={cases} nested />
+    <RelatedDirectory title={kind === 'industries' ? 'Related expertise' : 'Related Industries'} kind={relatedKind} items={relatedEntries} />
+    {related.length > 0 && <section class="wrap editorial-rows-layout directory-list">
+      <h3>Reading</h3>
+      <div class="directory-links">
+        {related.map(item => <a href={articleHref(item.slug)}>{item.title}<Arrow direction="diagonal" /></a>)}
       </div>
-    </section>;
-  })}
-</Tabs>
-
-{isServices && <section class="wrap editorial-rows-layout directory-process">
-  <h2>Process</h2>
-  <ol class="sequence editorial-rows-list directory-steps">
-    {process.map(([title, text]) => <li class="editorial-row"><h3 class="editorial-row-title">{title}</h3><p>{text}</p></li>)}
-  </ol>
-</section>}
-<BannerCTA id={`${kind}-project`} link={{ label: 'Contact us', href: '/contact?type=client' }}>
-  <Fragment slot="title">
-    {isServices
-      ? <>Discuss the support<br />your project needs.</>
-      : <>Find expertise<br />for your next project.</>}
-  </Fragment>
-</BannerCTA>
+    </section>}
+  </div>
+</article>
 
 <style>
-  .directory-panel { padding-block: clamp(3rem, 6.75vw, 7.25rem) var(--directory-space); scroll-margin-top: 3.75rem; }
+  .directory-panel { padding-block: clamp(2rem, 4vw, 4.5rem) var(--directory-space); }
   .directory-intro {
     display: grid;
     grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -97,9 +85,10 @@ const scopeIcons = [
     gap: clamp(1.5rem, 5vw, 6rem);
   }
   .directory-copy { gap: clamp(.9rem, 1.7vw, 1.5rem); }
-  .directory-copy h2 { line-height: .99; text-wrap: pretty; }
+  .directory-copy h2 { font-size: var(--heading-section); line-height: .99; text-wrap: pretty; }
   .directory-copy .lead { max-width: 36ch; }
   .directory-intro :global(.directory-visual) { aspect-ratio: 1.65; }
+  .directory-sections:empty { display: none; }
   .directory-sections { display: grid; gap: var(--directory-space); margin-block-start: var(--directory-space); }
   .editorial-rows-layout > h3 { font-size: var(--heading-section); }
   .directory-detail > h3 { font-size: var(--heading-section); }
@@ -110,12 +99,15 @@ const scopeIcons = [
     gap: 0 clamp(1.25rem, 3vw, 2.5rem);
   }
   .directory-columns .directory-scope { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .directory-detail .editorial-row { padding-block: clamp(1rem, 2vw, 1.75rem); }
+  .directory-detail .editorial-row {
+    border-block-start: 0;
+    padding-block: clamp(1rem, 2vw, 1.75rem);
+  }
   .directory-detail .editorial-row p:first-child { margin-block-start: 0; }
   .directory-item-title { margin: 0; font: 500 clamp(1.05rem, 1.65vw, 1.4rem)/1.25 var(--sans); letter-spacing: normal; overflow-wrap: anywhere; }
   .directory-columns .editorial-rows-list:not(.directory-scope) .directory-item-title { font: var(--heading-weight) clamp(1.6rem, 2.7vw, 2.5rem)/1.1 var(--heading-font); }
   .directory-icon { display: block; color: var(--soft); margin-block-end: .85rem; }
-  .directory-detail .directory-scope .editorial-row { border-block-start: 0; padding-block-start: 0; }
+  .directory-detail .directory-scope .editorial-row { padding-block-start: 0; }
 
   .directory-links > a {
     display: flex;
@@ -123,14 +115,10 @@ const scopeIcons = [
     align-items: center;
     gap: .85rem;
     padding-block: clamp(.95rem, 1.65vw, 1.55rem);
-    border-block-start: 1px solid var(--line);
     font-size: clamp(1.12rem, 1.75vw, 1.7rem);
     text-decoration: none;
   }
-  .directory-links > a:last-child { border-block-end: 1px solid var(--line); }
   .directory-links :global(.arrow) { color: var(--accent); }
-  .directory-process { padding-bottom: var(--directory-space); }
-  .directory-steps { list-style: decimal; padding-inline-start: 1.5rem; }
   @media (max-width: 740px) {
     .directory-columns .editorial-rows-list { grid-template-columns: minmax(0, 1fr); }
     .directory-intro { grid-template-columns: minmax(0, 1fr); }

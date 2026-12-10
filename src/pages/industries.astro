@@ -5,5 +5,7 @@ import { directoryPages } from '../content/pages';
 const page = directoryPages.industries;
 ---
 <Base seo={page.seo}>
-  <PageSections sections={page.sections} />
+  <div class="business-page">
+    <PageSections sections={page.sections} heroArtwork="industries" />
+  </div>
 </Base>

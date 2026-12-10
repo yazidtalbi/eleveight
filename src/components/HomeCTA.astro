@@ -1,0 +1,18 @@
+---
+import BannerCTA from './BannerCTA.astro';
+import type { Locale } from '../content/models';
+
+const { locale = 'en' } = Astro.props as { locale?: Locale };
+const fr = locale === 'fr';
+---
+<BannerCTA
+  id="home-project"
+  text={fr ? 'Transformez vos ambitions technologiques en résultats durables.' : 'Turn your technology ambitions into lasting results.'}
+  link={{ href: '/contact', label: fr ? 'Parlons-en' : "Let's talk" }}
+>
+  <Fragment slot="title">
+    {fr
+      ? <>Les grands projets commencent<br />par une <em>conversation.</em></>
+      : <>Great things start{' '}<br />with a <em>conversation.</em></>}
+  </Fragment>
+</BannerCTA>

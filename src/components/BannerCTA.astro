@@ -1,13 +1,11 @@
 ---
 import Action from './Action.astro';
-import HeroStars from './HeroStars.astro';
 import type { Link } from '../content/models';
 
 interface Props { id: string; title?: string; text?: string; link?: Link }
 const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = Astro.props;
 ---
-<section {id} class="wrap cta-banner" aria-labelledby={`${id}-title`}>
-  <HeroStars />
+<section {id} class="cta-banner" aria-labelledby={`${id}-title`}>
   <svg class="cta-banner-mark cta-banner-mark-left" viewBox="30 35 1188 1183" aria-hidden="true" focusable="false">
     <use href="/brand/eleveight-symbol.svg#eleveight-mark" />
   </svg>
@@ -20,7 +18,7 @@ const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = As
     </defs>
     <use href="/brand/eleveight-symbol.svg#eleveight-mark" fill={`url(#${id}-mark-fill)`} />
   </svg>
-  <div class="cta-banner-content">
+  <div class="wrap cta-banner-content">
     <h2 id={`${id}-title`}><slot name="title">{title}</slot></h2>
     {text && <p class="lead">{text}</p>}
     <Action {...link} />
@@ -32,27 +30,19 @@ const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = As
     position: relative;
     display: grid;
     place-items: center;
+    isolation: isolate;
     overflow: clip;
-    min-block-size: clamp(18rem, 24vw, 22rem);
-    padding: clamp(2.5rem, 4vw, 4rem) clamp(1rem, 4vw, 4rem);
-    border: 1px solid transparent;
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--accent) 7%, #04141e),
-        color-mix(in srgb, var(--accent) 34%, var(--navy)) 56%,
-        color-mix(in srgb, var(--accent) 27%, #40577e)
-      ) padding-box,
-      linear-gradient(180deg, #1a2c39, #587198) border-box;
+    padding-block: clamp(3.5rem, 6.5vw, 6rem) var(--page-end-gap, clamp(3.5rem, 7vw, 7rem));
     text-align: center;
   }
-  .cta-banner > :global(.hero-stars) { opacity: .5; mask-image: none; }
   .cta-banner-mark {
     position: absolute;
+    z-index: -1;
     fill: none;
     stroke: color-mix(in srgb, var(--accent) 16%, #1c365a);
     stroke-width: 2;
     pointer-events: none;
+    opacity: .4;
   }
   .cta-banner-mark-left {
     top: 36%;
@@ -63,7 +53,7 @@ const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = As
   .cta-banner-mark-right {
     right: 0;
     bottom: 0;
-    height: 108%;
+    height: 100%;
     translate: 17% 3%;
   }
   .cta-banner-content {
@@ -71,9 +61,17 @@ const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = As
     display: grid;
     justify-items: center;
     gap: clamp(1rem, 1.5vw, 1.5rem);
-    max-inline-size: 56rem;
+    max-inline-size: min(100%, 56rem);
   }
   .cta-banner h2 { line-height: 1.05; }
+  .cta-banner h2::before {
+    content: '';
+    display: block;
+    inline-size: 1.25rem;
+    block-size: .1875rem;
+    margin: 0 auto clamp(.85rem, 1.6vw, 1.5rem);
+    background: var(--accent);
+  }
   .cta-banner h2 :global(em) { color: inherit; font-style: italic; }
   .cta-banner :global(.action) {
     justify-self: center;
@@ -93,10 +91,8 @@ const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = As
   .cta-banner :global(.action:hover) { --button-tint: .96; }
   .cta-banner .lead { font-size: clamp(.875rem, 1.3vw, 1.0625rem); }
   @media (max-width: 680px) {
-    :global(.home) .cta-banner:lang(en) h2 { font-size: clamp(2rem, 9vw, var(--heading-section)); }
-    .cta-banner-mark-right {
-      height: 80%;
-      translate: 38% 3%;
-    }
+    .cta-banner-mark { opacity: .3; }
+    .cta-banner-mark-right { height: 78%; translate: 45% 3%; }
+    .cta-banner:lang(en) h2 { font-size: clamp(2rem, 9vw, var(--heading-section)); }
   }
 </style>

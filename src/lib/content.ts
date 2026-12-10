@@ -8,6 +8,7 @@ export type Directory = keyof typeof directories;
 export const previewContent = !import.meta.env.SITE || import.meta.env.PUBLIC_CONTENT_PREVIEW === 'true';
 
 export const getDirectory = (kind: Directory) => directories[kind];
+export const directoryEntryHref = (kind: Directory, slug: string) => `/${kind}/${slug}`;
 export const tabLink = (kind: Directory, slug: string) => `/${kind}?tab=${slug}`;
 export const getArticle = (slug: string) => getArticles().find(item => item.slug === slug);
 export const getCase = (slug: string) => getCases().find(item => item.slug === slug);

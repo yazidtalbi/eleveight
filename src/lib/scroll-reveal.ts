@@ -1,5 +1,6 @@
 const blocks = [
-  '.wrap.section:not(.detail-body, .home-expertise, .presence, .cases, .about-purpose, [data-library])',
+  '.wrap.section:not(.detail-body, .home-expertise, .presence, .cases, .about-purpose, .offices-section, [data-library])',
+  '.offices-section > .offices',
   '.page-hero > :is(.hero-intro, .hero-image)',
   '.business-hero-inner > *',
   '.detail-hero + .media',
@@ -10,8 +11,7 @@ const blocks = [
   '.cases > :is(.cases-heading, .case-track)',
   '.home-project > .wrap',
   '.directory-intro',
-  '.directory-sections > .editorial-rows-layout',
-  '.directory-process',
+  '.directory-sections > :is(.editorial-rows-layout, .directory-detail)',
   '.sector-intro',
   '.sector-section',
   '.related-directory',
@@ -20,9 +20,20 @@ const blocks = [
   '.interior-page .cta-banner',
 ].join(', ');
 
-export function initScrollReveal(main: HTMLElement) {
+const landingBlocks = [
+  '.expertise-heading h2',
+  '.expertise-card',
+  '.presence-content > *',
+  '.cases > :is(.cases-heading, .case-track, .cases-controls)',
+  '.home-careers .careers-stage',
+  '.home-contact .logo-strip',
+  '.page-end .cta-banner-content',
+].join(', ');
+
+export function initScrollReveal(root: HTMLElement) {
   if (!('IntersectionObserver' in window) || !('animate' in Element.prototype)) return;
 
+  const landing = root.classList.contains('landing-page');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map<Element, Animation>();
   const observer = new IntersectionObserver(entries => {
@@ -40,9 +51,9 @@ export function initScrollReveal(main: HTMLElement) {
       animation.onfinish = forget;
       animation.oncancel = forget;
     }
-  }, { rootMargin: '0px 0px -24px' });
+  }, { rootMargin: landing ? '0px' : '0px 0px -24px' });
 
-  for (const block of main.querySelectorAll(blocks)) {
+  for (const block of root.querySelectorAll(landing ? landingBlocks : blocks)) {
     const { top, bottom, height } = block.getBoundingClientRect();
     if (height && top < innerHeight && bottom > 0) continue;
     observer.observe(block);
@@ -60,12 +71,12 @@ export function initScrollReveal(main: HTMLElement) {
     }
   }
 
-  main.addEventListener('focusin', revealFocusedBlock);
+  root.addEventListener('focusin', revealFocusedBlock);
   reduced.addEventListener('change', cancelAnimations);
   return () => {
     observer.disconnect();
     cancelAnimations();
-    main.removeEventListener('focusin', revealFocusedBlock);
+    root.removeEventListener('focusin', revealFocusedBlock);
     reduced.removeEventListener('change', cancelAnimations);
   };
 }

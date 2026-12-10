@@ -1,58 +1,116 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
-import FramedMedia from '../../components/FramedMedia.astro';
+import Media from '../../components/Media.astro';
 import Action from '../../components/Action.astro';
 import EditorialCard from '../../components/EditorialCard.astro';
 import { articleHref, caseHref, getArticles, getCases, getDirectory } from '../../lib/content';
 const articles = getArticles();
 const featured = articles.find(item => item.slug === 'successful-sap-rollout-team');
 const entries = [
-  ...articles.map(item => ({ title: item.title, href: articleHref(item.slug), media: item.media, category: item.kind === 'news' ? 'News' : 'Expert article', type: item.kind, topics: [item.topic] })),
-  ...getCases().map(item => ({ title: item.title, href: caseHref(item.slug), media: item.media, category: 'Case study', type: 'case', topics: item.capabilities })),
+  ...articles.map(item => ({ title: item.title, excerpt: item.excerpt, href: articleHref(item.slug), media: item.media, category: item.kind === 'news' ? 'News' : 'Expert article', type: item.kind, topics: [item.topic], isCaseStudy: false })),
+  ...getCases().map(item => ({ title: item.title, excerpt: item.intro, href: caseHref(item.slug), media: item.media, category: `Case study · ${item.sector}`, type: 'case', topics: item.capabilities, isCaseStudy: true })),
 ];
 ---
 <Base>
-  <PageHero title="Insights" intro="Articles by our experts, client case studies and company news." />
-  <section class="wrap section stack library" aria-label="Browse insights" data-library>
-    {featured && <article class="split featured" data-featured>
-      <FramedMedia id={featured.media} shape="bowl" />
-      <div class="stack">
-        <span class="metadata">Featured article</span>
-        <h2>{featured.title}</h2>
-        <p class="lead">{featured.excerpt}</p>
-        <Action href={articleHref(featured.slug)} label="Read article" variant="text" />
+  <div class="insights-page">
+    <PageHero title="Insights" intro="Articles by our experts, client case studies and company news." />
+    {featured && <section class="wrap featured-section" aria-label="Featured insight">
+      <article class="featured image-zoom" data-featured>
+        <Media id={featured.media} class="featured-media" eager sizes="(max-width: 780px) 92vw, 44vw" />
+        <div class="featured-copy stack">
+          <span class="eyebrow">Featured article</span>
+          <h2>{featured.title}</h2>
+          <p class="lead">{featured.excerpt}</p>
+          <Action href={articleHref(featured.slug)} label="Read article" variant="text" />
+        </div>
+      </article>
+    </section>}
+    <section class="wrap stack library" aria-label="Browse insights" data-library>
+      <div class="library-toolbar">
+        <div class="filters" hidden>
+          <label class="field"><span>Content type</span>
+            <select data-filter="type">
+              <option value="">All types</option><option value="article">Expert articles</option><option value="case">Case studies</option><option value="news">News</option>
+            </select>
+          </label>
+          <label class="field"><span>Capability</span>
+            <select data-filter="topic"><option value="">All capabilities</option>{getDirectory('capabilities').map(item => <option value={item.slug}>{item.label}</option>)}</select>
+          </label>
+        </div>
+        <div class="library-status">
+          <p data-count class="help" role="status" aria-live="polite" hidden></p>
+          <button type="button" class="library-reset" data-reset hidden>Reset filters</button>
+        </div>
       </div>
-    </article>}
-    <div class="filters" hidden>
-      <label class="field"><span>Content type</span>
-        <select data-filter="type">
-          <option value="">All types</option><option value="article">Expert articles</option><option value="case">Case studies</option><option value="news">News</option>
-        </select>
-      </label>
-      <label class="field"><span>Capability</span>
-        <select data-filter="topic"><option value="">All capabilities</option>{getDirectory('capabilities').map(item => <option value={item.slug}>{item.label}</option>)}</select>
-      </label>
-    </div>
-    <p data-count class="help" role="status" aria-live="polite" hidden></p>
-    <div class="editorial-grid" id="library">
-      {entries.map(item => <div data-entry data-type={item.type} data-topics={item.topics.join(' ')} data-href={item.href}>
-        <EditorialCard {...item} />
-      </div>)}
-    </div>
-    <p data-empty hidden={entries.length > 0}>No insights match these filters.</p>
-    <div class="library-pagination">
-      <button class="action action-outline" type="button" data-more hidden>Load more</button>
-    </div>
-  </section>
+      <div class="editorial-grid" id="library">
+        {entries.map(item => <div data-entry data-type={item.type} data-topics={item.topics.join(' ')} data-href={item.href}>
+          <EditorialCard {...item} />
+        </div>)}
+      </div>
+      <p data-empty class="library-empty" hidden={entries.length > 0}>No insights match these filters.</p>
+      <div class="library-pagination" hidden>
+        <button class="action action-outline" type="button" data-more hidden>Load more</button>
+      </div>
+    </section>
+  </div>
 </Base>
 <style>
-  .library { padding-top: 0; }
-  .featured { padding-block: clamp(1rem, 4vw, 4rem); }
-  .featured h2 { font-size: var(--heading-section); }
-  .featured :global(.framed-media) { --frame-ratio: 1.65; }
-  .library-pagination { display: grid; justify-items: center; }
+  .insights-page {
+    --insights-gap: clamp(3rem, 6vw, 5.5rem);
+    display: grid;
+    gap: var(--insights-gap);
+    padding-block: var(--insights-gap) var(--space);
+  }
+  .insights-page > :global(.page-hero) { padding-block: 0; }
+  .featured {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--soft) 18%, transparent);
+    overflow: hidden;
+  }
+  .featured :global(.featured-media) { aspect-ratio: 1.48; height: 100%; }
+  .featured-copy {
+    padding: clamp(1.5rem, 3.5vw, 3.5rem);
+    align-content: center;
+    gap: clamp(.85rem, 1.5vw, 1.25rem);
+  }
+  .featured-copy h2 { font-size: clamp(1.85rem, 3vw, 2.75rem); line-height: 1.06; }
+  .featured-copy .lead { font-size: clamp(1rem, 1.35vw, 1.175rem); }
+  .library { gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .library-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem 1.5rem;
+    padding-block-end: 1.25rem;
+    border-block-end: 1px solid var(--line);
+  }
+  .library-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
+  }
+  .library-reset {
+    background: transparent;
+    border: 0;
+    padding: .35rem 0;
+    color: var(--soft);
+    font-size: .875rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .library-reset:hover { color: var(--ink); }
+  .library-empty { padding-block: 2rem; text-align: center; justify-self: center; }
+  .library-pagination { display: grid; justify-items: center; padding-top: .5rem; }
   .library-pagination button { justify-self: center; }
+  @media (max-width: 780px) {
+    .featured { grid-template-columns: 1fr; }
+    .featured :global(.featured-media) { aspect-ratio: 1.65; }
+  }
 </style>
 <script>
   const library = document.querySelector<HTMLElement>('[data-library]');
@@ -60,14 +118,15 @@ const entries = [
     const filters = library.querySelector<HTMLElement>('.filters')!;
     const type = library.querySelector<HTMLSelectElement>('[data-filter="type"]')!;
     const topic = library.querySelector<HTMLSelectElement>('[data-filter="topic"]')!;
-    const featured = library.querySelector<HTMLElement>('[data-featured]');
+    const reset = library.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const featured = document.querySelector<HTMLElement>('[data-featured]');
     const featuredHref = featured?.querySelector('a')?.getAttribute('href');
     const entries = [...library.querySelectorAll<HTMLElement>('[data-entry]')];
     const more = library.querySelector<HTMLButtonElement>('[data-more]')!;
     const empty = library.querySelector<HTMLElement>('[data-empty]')!;
     const count = library.querySelector<HTMLElement>('[data-count]')!;
     const pagination = library.querySelector<HTMLElement>('.library-pagination')!;
-    const pageSize = 3;
+    const pageSize = 6;
     let limit = pageSize;
     function update() {
       const filtering = Boolean(type.value || topic.value);
@@ -82,8 +141,17 @@ const entries = [
       more.hidden = matches <= limit;
       pagination.hidden = more.hidden;
       empty.hidden = matches !== 0;
+      reset.hidden = !filtering;
       count.hidden = matches === 0;
       count.textContent = matches ? `Showing ${Math.min(matches, limit)} of ${matches}` : '';
+    }
+    function syncUrl() {
+      const url = new URL(location.href);
+      for (const [key, value] of [['type', type.value], ['topic', topic.value]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.pushState(null, '', url);
     }
     function restore() {
       const params = new URLSearchParams(location.search);
@@ -96,12 +164,14 @@ const entries = [
     }
     filters.hidden = false;
     filters.addEventListener('change', () => {
-      const url = new URL(location.href);
-      for (const [key, value] of [['type', type.value], ['topic', topic.value]]) {
-        if (value) url.searchParams.set(key, value);
-        else url.searchParams.delete(key);
-      }
-      history.pushState(null, '', url);
+      syncUrl();
+      limit = pageSize;
+      update();
+    });
+    reset.addEventListener('click', () => {
+      type.value = '';
+      topic.value = '';
+      syncUrl();
       limit = pageSize;
       update();
     });

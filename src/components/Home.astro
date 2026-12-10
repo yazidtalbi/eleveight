@@ -1,6 +1,5 @@
 ---
 import Media from './Media.astro';
-import BannerCTA from './BannerCTA.astro';
 import Action from './Action.astro';
 import LogoStrip from './LogoStrip.astro';
 import Metrics from './Metrics.astro';
@@ -103,17 +102,6 @@ const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metri
 
   <div class="home-contact">
     <LogoStrip {locale} showControls={false} />
-    <BannerCTA
-      id="home-project"
-      text={fr ? 'Transformez vos ambitions technologiques en résultats durables.' : 'Turn your technology ambitions into lasting results.'}
-      link={{ href: '/contact', label: fr ? 'Parlons-en' : "Let's talk" }}
-    >
-      <Fragment slot="title">
-        {fr
-          ? <>Les grands projets commencent<br />par une <em>conversation.</em></>
-          : <>Great things start{' '}<br />with a <em>conversation.</em></>}
-      </Fragment>
-    </BannerCTA>
   </div>
 
 </div>

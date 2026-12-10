@@ -19,6 +19,7 @@ export const directoryPages = {
   industries: {
     id: 'industries', locale: 'en', seo: pageSEO['/industries'],
     sections: [
+      { type: 'hero', title: 'Industries', intro: 'Technology expertise grounded in your sector.' },
       { type: 'tabs', collection: 'industries' },
     ],
   },

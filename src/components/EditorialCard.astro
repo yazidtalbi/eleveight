@@ -1,32 +1,71 @@
 ---
-import FramedMedia from './FramedMedia.astro';
+import Media from './Media.astro';
+import Arrow from './Arrow.astro';
 interface Props { title: string; href: string; media: string; category?: string; excerpt?: string; isCaseStudy?: boolean }
 const { title, href, media, category, excerpt, isCaseStudy = false } = Astro.props;
 const isCase = category === 'Case study' || isCaseStudy;
 ---
-<a {href} class:list={['editorial-card', 'image-zoom', { 'editorial-card-case': isCase }]}>
-  <FramedMedia id={media} class="editorial-card-media" shape={isCase ? 'bowl' : 'arch'} />
+<a {href} class="editorial-card image-zoom">
+  <Media id={media} class="editorial-card-media" sizes="(max-width: 540px) 92vw, (max-width: 900px) 44vw, 28vw" />
   <div class="editorial-card-copy">
-    {category && <span class="metadata">{category}</span>}
+    {category && <span class="eyebrow">{category}</span>}
     <h3>{title}</h3>
-    {excerpt && <p>{excerpt}</p>}
+    {excerpt && <p class="editorial-card-excerpt">{excerpt}</p>}
+    <span class="editorial-card-link">{isCase ? 'Read case study' : 'Read article'} <Arrow /></span>
   </div>
 </a>
 <style>
   .editorial-card {
-    --frame-surface: var(--soft);
+    display: flex;
+    flex-direction: column;
     height: 100%;
-    gap: 0;
-    background: var(--navy);
+    min-width: 0;
+    background: var(--surface);
     color: var(--ink);
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in srgb, var(--soft) 18%, transparent);
+    text-decoration: none;
+    transition: border-color .24s var(--ease), background-color .24s var(--ease);
   }
-  .editorial-card-case { --frame-surface: var(--ink); }
-  .editorial-card-copy { display: grid; gap: .7rem; padding: clamp(1rem, 2.25vw, 2.2rem); }
-  .editorial-card-copy h3 { font-size: var(--heading-card); }
-  .editorial-card-case .editorial-card-copy { text-transform: uppercase; font-weight: 600; }
-  .editorial-card-case .editorial-card-copy .metadata { font-weight: 700; letter-spacing: .04em; }
-  .editorial-card-case .editorial-card-copy h3 { font-weight: 650; }
-  .editorial-card-case .editorial-card-copy p { font-weight: 500; }
-  .editorial-card:hover h3, .editorial-card:focus-visible h3 { text-decoration: underline; text-underline-offset: .12em; }
+  .editorial-card:hover, .editorial-card:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--ink);
+  }
+  .editorial-card :global(.editorial-card-media) { aspect-ratio: 1.6; }
+  .editorial-card-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: .65rem;
+    padding: clamp(1.15rem, 2.2vw, 1.85rem);
+  }
+  .editorial-card-copy h3 {
+    font-size: var(--heading-card);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    text-wrap: pretty;
+    transition: color .22s ease;
+  }
+  .editorial-card:hover h3, .editorial-card:focus-visible h3 { color: var(--accent); }
+  .editorial-card-excerpt {
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .editorial-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: .5rem;
+    font-size: var(--action-font-size);
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .editorial-card-link :global(.arrow) {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    box-sizing: content-box;
+    padding: .16em;
+  }
+  .editorial-card:hover .editorial-card-link { color: var(--accent); }
+  .editorial-card:hover .editorial-card-link :global(.arrow) { transform: translateX(.15em); }
 </style>

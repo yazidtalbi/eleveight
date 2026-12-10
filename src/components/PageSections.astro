@@ -5,8 +5,7 @@ import Action from './Action.astro';
 import CaseCarousel from './CaseCarousel.astro';
 import ContactForm from './ContactForm.astro';
 import BannerCTA from './BannerCTA.astro';
-import Directory from './Directory.astro';
-import IndustryDirectory from './IndustryDirectory.astro';
+import DirectoryOverview from './DirectoryOverview.astro';
 import EditorialCard from './EditorialCard.astro';
 import LogoStrip from './LogoStrip.astro';
 import Media from './Media.astro';
@@ -40,7 +39,7 @@ const { sections, heroArtwork } = Astro.props;
         <h2>{section.title}</h2><div class="rows">{section.items.map(item => <div class="row"><h3>{item.title}</h3><p>{item.text}</p></div>)}</div>
       </section>;
     case 'tabs':
-      return section.collection === 'industries' ? <IndustryDirectory /> : <Directory kind={section.collection} />;
+      return <DirectoryOverview kind={section.collection} />;
     case 'cases':
       return <CaseCarousel items={section.slugs ? section.slugs.flatMap(slug => getCase(slug) ?? []) : getCases()} />;
     case 'related': {

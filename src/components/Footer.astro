@@ -7,6 +7,7 @@ const companyLinks = site.navigation.filter(({ href }) => href === '/join-us' ||
 const footerLinks = localizedLinks([...companyLinks, { href: '/contact', label: 'Contact us' }, ...site.legal], locale);
 ---
 <footer class="site-footer">
+  <slot />
   <div class="wrap">
     <a href={fr ? '/fr' : '/'} class="brand" aria-label={fr ? 'Accueil Eleveight' : 'Eleveight home'}><img {...site.brand.logo} alt="Eleveight" /></a>
     <div class="footer-bottom">
@@ -20,29 +21,36 @@ const footerLinks = localizedLinks([...companyLinks, { href: '/contact', label: 
 
 <style>
   .site-footer {
-    background: var(--navy);
     padding-block: clamp(1.75rem, 3vw, 2.5rem) 1rem;
   }
-  .site-footer .wrap { display: grid; justify-items: start; gap: .85rem; }
+  .site-footer .wrap {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: .85rem;
+    padding-block-start: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
   .site-footer .brand { width: 9rem; }
   .footer-bottom {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    align-items: baseline;
-    gap: .5rem 1.5rem;
+    justify-items: center;
+    gap: .5rem;
     width: 100%;
   }
   .footer-links {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: baseline;
     column-gap: clamp(1rem, 2.2vw, 2.5rem);
   }
-  .footer-links a { display: inline-block; padding-block: .35rem; }
+  .footer-links a {
+    display: inline-block;
+    padding-block: .35rem;
+    color: color-mix(in srgb, var(--ink) 84%, transparent);
+  }
+  .footer-links a:hover, .footer-links a:focus-visible { color: var(--ink); }
   a { text-decoration: none; }
   a:hover, a:focus-visible { text-decoration: underline; }
-  .footer-copyright { justify-self: end; font-size: .875rem; white-space: nowrap; }
-  @media (max-width: 540px) {
-    .footer-bottom { grid-template-columns: minmax(0, 1fr); }
-  }
+  .footer-copyright { font-size: .875rem; white-space: nowrap; }
 </style>
