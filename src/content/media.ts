@@ -1,12 +1,12 @@
 import type { Media } from './models';
 import { directoryPhotos } from './directory-photos';
-import { teamProfiles } from './team';
+import { companyTeam, teamProfiles } from './team';
 
 const placeholder = (width: number, height: number): Media => ({ width, height, alt: '' });
 
 export const media: Record<string, Media> = {
   ...directoryPhotos,
-  ...Object.fromEntries(teamProfiles.map(({ media: portrait, portraitFocus }) => [portrait, {
+  ...Object.fromEntries([...teamProfiles, ...companyTeam].map(({ media: portrait, portraitFocus }) => [portrait, {
     src: `/images/team/${portrait}.webp`,
     small: `/images/team/${portrait}-small.webp`,
     width: 800,

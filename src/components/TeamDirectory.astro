@@ -1,22 +1,34 @@
 ---
 import Action from './Action.astro';
+import LinkedInIcon from './LinkedInIcon.astro';
 import TeamPortrait from './TeamPortrait.astro';
 import { site } from '../content/site';
-import { teamProfiles, teamProfileHref } from '../content/team';
+import { companyTeam } from '../content/team';
+
+interface Props {
+  headingId?: string;
+  showLinkedInProfiles?: boolean;
+}
+
+const { headingId = 'leadership', showLinkedInProfiles = false } = Astro.props;
 ---
-<section class="wrap section team" aria-labelledby="leadership">
+<section class="wrap section team" aria-labelledby={headingId}>
   <div class="team-header">
-    <h2 id="leadership">Our team</h2>
+    <h2 id={headingId}>Our team</h2>
     <Action href="/contact" label="Contact us" variant="text" />
   </div>
   <ul class="team-grid" role="list">
-    {teamProfiles.map(person => <li>
+    {companyTeam.map(person => <li>
       <article class="team-card">
         <TeamPortrait id={person.media} sizes="16rem" headshot />
         <div class="team-card-info">
           <h3>{person.name}</h3>
           <p>{person.role}</p>
-          <a href={teamProfileHref(person.id)} aria-label={`View profile for ${person.name}`}>View profile</a>
+          {showLinkedInProfiles && person.linkedIn && (
+            <a class="team-linkedin" href={person.linkedIn} aria-label={`${person.name} on LinkedIn`}>
+              <LinkedInIcon />
+            </a>
+          )}
         </div>
       </article>
     </li>)}
@@ -41,11 +53,11 @@ import { teamProfiles, teamProfileHref } from '../content/team';
     gap: clamp(.9rem, 1.7vw, 1.5rem);
     padding-block: .95rem;
   }
-  .team-card-info { min-height: 100%; display: flex; flex-direction: column; align-items: start; }
   .team-card h3 { font: 500 clamp(1.15rem, 1.6vw, 1.45rem)/1.2 var(--sans); letter-spacing: -.015em; }
   .team-card p { color: var(--muted); font-size: .9375rem; margin: .35rem 0 .7rem; }
-  .team-card a { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; color: var(--soft); font-size: .875rem; font-weight: 700; text-decoration: none; }
-  .team-card a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  .team-linkedin { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--accent); }
+  .team-linkedin:hover { color: var(--ink); }
+  .team-linkedin :global(svg) { display: block; width: 1.1rem; height: 1.1rem; fill: currentColor; }
   @media (max-width: 1040px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .team-grid { grid-template-columns: 1fr; } }
 </style>

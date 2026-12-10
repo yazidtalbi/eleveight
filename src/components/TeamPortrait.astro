@@ -11,5 +11,21 @@ const { id, eager, sizes, headshot } = Astro.props;
   .team-portrait { background: var(--surface); }
   .team-portrait :global(.media) { aspect-ratio: var(--team-portrait-ratio, 3 / 4); }
   .team-portrait :global(img) { object-position: center 22%; }
-  .headshot :global(img) { object-position: center top; scale: 2; transform-origin: var(--position); filter: grayscale(100%); }
+  .headshot { position: relative; isolation: isolate; }
+  .headshot :global(img) {
+    object-position: center top;
+    scale: 2;
+    transform-origin: var(--position);
+    filter: grayscale(100%) brightness(1.25);
+  }
+  .headshot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--navy);
+    mix-blend-mode: color;
+    opacity: .45;
+    pointer-events: none;
+  }
 </style>

@@ -1,6 +1,24 @@
 import type { Person } from './models';
 
 type TeamProfile = Omit<Person, 'bio' | 'media'> & { bio: string[]; media: string; portraitFocus: string };
+type CompanyTeamMember = Pick<TeamProfile, 'name' | 'role' | 'media' | 'portraitFocus'> & { linkedIn?: string };
+
+export const companyTeam: CompanyTeamMember[] = [
+  { name: 'Omar Lahbabi', role: 'Managing Partner', media: 'careers-omar-lahbabi', portraitFocus: '58% 6%', linkedIn: 'https://www.linkedin.com/in/omar-lahbabi-07b4481/' },
+  { name: 'Zine Megzari', role: 'Managing Partner', media: 'careers-zine-megzari', portraitFocus: '55% 0%', linkedIn: 'https://www.linkedin.com/in/zine-m-aabaa687/' },
+  { name: 'Yassmine Chafai', role: 'Head of HR', media: 'yassmine-chafai', portraitFocus: '50% 8%', linkedIn: 'https://www.linkedin.com/in/yassmine-chafai/' },
+  { name: 'Rhita Harouache', role: 'Senior Manager', media: 'rhita-harouache', portraitFocus: '50% 8%', linkedIn: 'https://www.linkedin.com/in/rhita-harouache-003260b3/' },
+  { name: 'Lamyae Baqqal', role: 'Sales Manager', media: 'lamyae-baqqal', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/lamyae-beqqal-1b9193235/' },
+  { name: 'Douae El Harrab', role: 'SAP MM/SD Consultant', media: 'douae-el-harrab', portraitFocus: '50% 6%' },
+  { name: 'Ilias Meliani', role: 'SAP MM/SD Consultant', media: 'ilias-meliani', portraitFocus: '50% 6%' },
+  { name: 'Jihane Ech-Chatibi', role: 'SAP FI/CO Consultant', media: 'jihane-ech-chatibi', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/jihane-ech-chatebi-243982151/' },
+  { name: 'Jihane Essabar', role: 'Recruitment Specialist', media: 'jihane-essabar', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/jihane-essabar-49939124a/' },
+  { name: 'Meryem Achour', role: 'Recruitment Specialist', media: 'meryem-achour', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/meryem-achour-532b3a295/' },
+  { name: 'Nizar El Mouaqit', role: 'Data & AI Consultant', media: 'nizar-el-mouaqit', portraitFocus: '50% 6%' },
+  { name: 'Oumaima Bouanani', role: 'Recruitment Specialist', media: 'oumaima-bouanani', portraitFocus: '49% 5%', linkedIn: 'https://www.linkedin.com/in/oumaima-bouanani-616b53195/' },
+  { name: 'Rayth Benchekroun', role: 'SAP FI/CO Consultant', media: 'rayth-benchekroun', portraitFocus: '47% 12%' },
+  { name: 'Yassmine Drissi El Bouzaidi', role: 'Recruitment Specialist', media: 'yassmine-drissi-el-bouzaidi', portraitFocus: '50% 6%' },
+];
 
 export const teamProfiles: TeamProfile[] = [
   {
