@@ -9,7 +9,7 @@ export const companyTeam: CompanyTeamMember[] = [
   { name: 'Yassmine Chafai', role: 'Head of HR', media: 'yassmine-chafai', portraitFocus: '50% 8%', linkedIn: 'https://www.linkedin.com/in/yassmine-chafai/' },
   { name: 'Rhita Harouache', role: 'Senior Manager', media: 'rhita-harouache', portraitFocus: '50% 8%', linkedIn: 'https://www.linkedin.com/in/rhita-harouache-003260b3/' },
   { name: 'Lamyae Baqqal', role: 'Sales Manager', media: 'lamyae-baqqal', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/lamyae-beqqal-1b9193235/' },
-  { name: 'Douae El Harrab', role: 'SAP MM/SD Consultant', media: 'douae-el-harrab', portraitFocus: '50% 6%' },
+  { name: 'Douae El Harrab', role: 'SAP MM/SD Consultant', media: 'douae-el-harrab', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/douae-el-harrab-368706188/' },
   { name: 'Ilias Meliani', role: 'SAP MM/SD Consultant', media: 'ilias-meliani', portraitFocus: '50% 6%' },
   { name: 'Jihane Ech-Chatibi', role: 'SAP FI/CO Consultant', media: 'jihane-ech-chatibi', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/jihane-ech-chatebi-243982151/' },
   { name: 'Jihane Essabar', role: 'Recruitment Specialist', media: 'jihane-essabar', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/jihane-essabar-49939124a/' },
