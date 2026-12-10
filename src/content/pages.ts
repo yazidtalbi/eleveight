@@ -5,7 +5,7 @@ export const directoryPages = {
   services: {
     id: 'services', locale: 'en', seo: pageSEO['/services'],
     sections: [
-      { type: 'hero', title: 'Services', intro: 'Three ways to work with Eleveight, depending on what you need.' },
+      { type: 'hero', title: 'Services', intro: 'Technology expertise tailored to your industry, driving transformation and sustainable growth' },
       { type: 'tabs', collection: 'services' },
     ],
   },
