@@ -32,7 +32,7 @@ const { id, title, text, link = { label: 'Contact us', href: '/contact' } } = As
     place-items: center;
     isolation: isolate;
     overflow: clip;
-    padding-block: clamp(3.5rem, 6.5vw, 6rem) var(--page-end-gap, clamp(3.5rem, 7vw, 7rem));
+    padding-block: var(--page-end-start-gap, clamp(3.5rem, 6.5vw, 6rem)) var(--page-end-gap, clamp(3.5rem, 7vw, 7rem));
     text-align: center;
   }
   .cta-banner-mark {

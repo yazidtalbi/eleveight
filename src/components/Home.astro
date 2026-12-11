@@ -60,6 +60,7 @@ const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metri
       {gateways.map(card => (
         <a
           class:list={['expertise-card', `expertise-card-${card.id}`]}
+          data-expertise-art={card.id}
           href={`/${card.id}`}
           aria-labelledby={`expertise-${card.id}-label`}
           aria-describedby={`expertise-${card.id}-description`}

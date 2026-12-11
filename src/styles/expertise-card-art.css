@@ -1,0 +1,71 @@
+[data-expertise-art] {
+  --card-color: var(--soft);
+  --card-ink: var(--navy);
+  background-color: var(--card-color);
+  color: var(--card-ink);
+}
+[data-expertise-art="capabilities"] {
+  --card-color: color-mix(in srgb, var(--accent) 80%, var(--navy));
+  --card-ink: #fff;
+}
+[data-expertise-art="industries"] {
+  --card-color: var(--ink);
+}
+.expertise-card-panel {
+  --arc-rotation: -32deg;
+}
+.expertise-card-panel::before, .expertise-card-panel::after {
+  content: '';
+  position: absolute;
+  width: 134%;
+  height: 57%;
+  border: 1px solid rgb(2 6 24 / 19%);
+  border-radius: 50%;
+  rotate: var(--arc-rotation);
+}
+.expertise-card-panel::before { inset: 17% auto auto -24%; }
+.expertise-card-panel::after { inset: 44% auto auto 14%; }
+[data-expertise-art="capabilities"] .expertise-card-panel { --arc-rotation: 33deg; }
+[data-expertise-art="capabilities"] .expertise-card-panel::before,
+[data-expertise-art="capabilities"] .expertise-card-panel::after {
+  inset: 4% auto auto 29%;
+  width: 76%;
+  height: 55%;
+  border-radius: 0;
+  transform: skewY(-12deg);
+}
+[data-expertise-art="capabilities"] .expertise-card-panel::after { inset: 29% auto auto 4%; }
+[data-expertise-art="industries"] .expertise-card-panel { --arc-rotation: 0deg; }
+[data-expertise-art="industries"] .expertise-card-panel::before,
+[data-expertise-art="industries"] .expertise-card-panel::after {
+  inset: 31% auto auto -22%;
+  width: 146%;
+  height: 0;
+  border: 0;
+  border-block-start: 1px solid rgb(2 6 24 / 19%);
+  border-radius: 0;
+  rotate: 27deg;
+}
+[data-expertise-art="industries"] .expertise-card-panel::after { inset-block-start: 56%; rotate: -48deg; }
+
+.case-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--case-photo, none) center / cover no-repeat;
+  opacity: .68;
+  mask-image: linear-gradient(180deg, transparent 22%, rgb(0 0 0 / 10%) 38%, #000 76%);
+}
+.case-card[data-position="0"]::before {
+  background-image: var(--case-photo-wide, var(--case-photo, none));
+  background-position: 68% center;
+  opacity: .86;
+  mask-image: linear-gradient(90deg, transparent 30%, rgb(0 0 0 / 14%) 49%, #000 83%);
+}
+@container (max-width: 41rem) {
+  .case-card[data-position="0"]::before {
+    opacity: .7;
+    mask-image: linear-gradient(180deg, #000 16%, rgb(0 0 0 / 32%) 48%, transparent 74%);
+  }
+}

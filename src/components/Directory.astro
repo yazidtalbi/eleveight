@@ -77,7 +77,7 @@ const processIcons = [
 </article>
 
 <style>
-  .directory-panel { padding-block: clamp(2rem, 4vw, 4.5rem) var(--directory-space); }
+  .directory-panel { padding-block-start: var(--space); }
   .directory-intro {
     display: grid;
     grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -89,7 +89,8 @@ const processIcons = [
   .directory-copy .lead { max-width: 36ch; }
   .directory-intro :global(.directory-visual) { aspect-ratio: 1.65; }
   .directory-sections:empty { display: none; }
-  .directory-sections { display: grid; gap: var(--directory-space); margin-block-start: var(--directory-space); }
+  .directory-sections { display: grid; gap: var(--space); margin-block-start: var(--space); }
+  .directory-sections > :global(.cases) { padding-block: 0; }
   .editorial-rows-layout > h3 { font-size: var(--heading-section); }
   .directory-detail > h3 { font-size: var(--heading-section); }
   .directory-columns > h3 { margin-block-end: clamp(1.25rem, 3vw, 2.5rem); }

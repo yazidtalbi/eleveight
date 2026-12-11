@@ -3,9 +3,9 @@ import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Media from '../../../components/Media.astro';
 import Metrics from '../../../components/Metrics.astro';
-import EditorialCard from '../../../components/EditorialCard.astro';
+import CaseCarousel from '../../../components/CaseCarousel.astro';
 import LinkedInIcon from '../../../components/LinkedInIcon.astro';
-import { capabilityLabel, caseHref, getCases, previewContent, serviceLabel, tabLink } from '../../../lib/content';
+import { capabilityLabel, caseHref, caseLibraryHref, getCases, previewContent, serviceLabel, tabLink } from '../../../lib/content';
 import type { CaseStudy } from '../../../content/models';
 export function getStaticPaths() {
   return getCases().map(item => ({ params: { slug: item.slug }, props: { item } }));
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { item } = Astro.props as { item: CaseStudy };
 const breadcrumbs = [
   { label: 'Insights', href: '/insights' },
-  { label: 'Case studies', href: '/insights?type=case' },
+  { label: 'Case studies', href: caseLibraryHref },
   { label: item.client, href: caseHref(item.slug) },
 ];
 const others = getCases().filter(other => other.slug !== item.slug).slice(0, 3);
@@ -83,20 +83,10 @@ const fields = [
       </section>
     </div>
   </article>
-  {others.length > 0 && <section class="wrap section stack case-related">
-    <h2>Related cases</h2>
-    <div class="editorial-grid">{others.map(other => <EditorialCard title={other.title} href={caseHref(other.slug)} media={other.media} category={other.sector} isCaseStudy />)}</div>
-  </section>}
+  <CaseCarousel items={others} related />
 </Base>
 <style>
-  .case-study { --case-section-gap: clamp(2.75rem, 6vw, 5.5rem); }
-  .case-study .case-hero {
-    padding-block: clamp(2.5rem, 5vw, 5rem) clamp(1.75rem, 3.75vw, 3.5rem);
-  }
   .case-hero-copy { gap: clamp(.85rem, 1.6vw, 1.45rem); }
-  .case-study .case-summary { padding-block: var(--case-section-gap) 0; }
-  .case-study .detail-body { padding-block: var(--case-section-gap); gap: var(--case-section-gap); }
-  .case-related { padding-block-start: 0; }
   .case-facts { display: grid; grid-template-columns: 1fr 1fr 1.8fr 1.2fr; gap: 1.2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
   .case-facts dt { color: var(--soft); font-size: .875rem; }
   .case-facts dd { margin-top: .25rem; }

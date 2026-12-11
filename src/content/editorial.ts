@@ -26,6 +26,10 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'bollore-logistics', client: 'Bolloré Logistics', title: 'A global SAP roll-out team for Bolloré Logistics',
     intro: 'Building an in-house SAP team to support a global roll-out.',
+    card: {
+      title: 'Inside Bolloré\nLogistics', subtitle: 'Supply chain & logistics',
+      artwork: 'services', media: 'case-bollore', landscape: 'case-bollore-wide',
+    },
     writtenBy: caseStudyWriters.bollore,
     sector: 'Logistics', scope: 'In-house SAP team, with 15 hires planned in 12 months', media: 'bollore',
     body: {
@@ -39,6 +43,10 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'cepsa', client: 'Cepsa', title: 'Full SAP lifecycle support for Cepsa',
     intro: 'Building the SAP teams of an oil and gas company across 10 of its associated companies.',
+    card: {
+      title: 'A more resilient supply chain', subtitle: 'Energy & resources',
+      artwork: 'capabilities', media: 'case-cepsa',
+    },
     writtenBy: caseStudyWriters.cepsa,
     sector: 'Oil and gas', scope: 'SAP teams across 10 associated companies', media: 'cepsa',
     body: {
@@ -52,6 +60,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'gerdau', client: 'Gerdau', title: 'Local SAP experts for Gerdau’s global template',
     intro: 'Sourcing SAP consultants across five regions to roll out a European SAP template.',
+    card: {
+      title: 'Operational excellence at scale', artwork: 'industries', media: 'case-gerdau',
+    },
     writtenBy: caseStudyWriters.gerdau,
     sector: 'Industry', scope: 'SAP template roll-out across five regions', media: 'gerdau',
     body: {
@@ -65,6 +76,10 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'econocom', client: 'Econocom', title: 'Steering Econocom’s SAP Finance portfolio',
     intro: 'Running and developing a mixed SAP ECC and S/4HANA landscape in one framework.',
+    card: {
+      title: 'Accelerating digital performance', subtitle: 'Digital & services',
+      artwork: 'capabilities', media: 'case-econocom',
+    },
     writtenBy: caseStudyWriters.econocom,
     sector: 'Digital services', scope: 'Support, enhancements, projects and roll-outs across ECC and S/4HANA', media: 'econocom',
     body: {

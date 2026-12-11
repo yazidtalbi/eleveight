@@ -1,92 +1,155 @@
 ---
 import type { CaseStudy, Locale } from '../content/models';
-import { caseSummariesFr } from '../content/home-fr';
-import { caseHref } from '../lib/content';
+import { caseLibraryHref } from '../lib/content';
 import Action from './Action.astro';
 import Arrow from './Arrow.astro';
-import Media from './Media.astro';
-interface Props { items: CaseStudy[]; locale?: Locale; nested?: boolean }
-const { items, locale, nested } = Astro.props;
+import CaseCard from './CaseCard.astro';
+
+interface Props { items: CaseStudy[]; locale?: Locale; nested?: boolean; related?: boolean }
+const { items, locale, nested, related } = Astro.props;
 const fr = locale === 'fr';
 const Heading = nested ? 'h3' : 'h2';
-const SlideHeading = nested ? 'h4' : 'h3';
+const label = related ? 'Related case studies' : fr ? 'Études de cas' : 'Case studies';
 ---
-{items.length > 0 && <section class:list={['wrap cases', !nested && 'section']} aria-label={fr ? 'Études de cas' : 'Case studies'} data-carousel>
+{items.length > 0 && <section class="cases" aria-label={label} data-carousel>
   <div class="cases-heading">
-    <Heading>{fr ? <>Études <em>de cas</em></> : <>Case <em>studies</em></>}</Heading>
+    <Heading>{label}</Heading>
+    <Action href={caseLibraryHref} label={fr ? 'Voir toutes les études de cas' : 'See all case studies'} hreflang={fr ? 'en' : undefined} variant="text" />
   </div>
-  <div class="case-track" aria-live="polite">
-    {items.map(item => {
-      const summary = fr ? caseSummariesFr[item.slug] : undefined;
-      const bollore = item.slug === 'bollore-logistics';
-      return <article class="case-slide image-zoom">
-        <Media id={item.media} alt={fr && bollore ? 'Porte-conteneurs et grues dans un port au crépuscule' : undefined} />
-        <div class="case-copy stack">
-          <p class="eyebrow">{summary?.sector ?? (bollore ? 'Supply chain & logistics' : item.sector)}</p>
-          <SlideHeading>{summary?.title ?? (bollore ? 'Inside Bolloré Logistics' : item.title)}</SlideHeading>
-          <p class="case-intro">{summary?.intro ?? (bollore ? 'What does it take to keep freight moving across borders? Explore the people and technology behind a global logistics network.' : item.intro)}</p>
-          <Action href={caseHref(item.slug)} label={fr ? 'Lire en anglais' : 'Read case study'} variant="text" />
-        </div>
-      </article>;
-    })}
+  <div class="case-track" data-lenis-prevent-horizontal>
+    {items.map((item, position) => <CaseCard {item} {locale} {position} heading={nested ? 'h4' : 'h3'} />)}
   </div>
   {items.length > 1 && <div class="cases-controls" hidden>
-    <button type="button" data-step="-1" aria-label={fr ? 'Étude précédente' : 'Previous case study'}><Arrow direction="left" /></button>
-    <button type="button" data-step="1" aria-label={fr ? 'Étude suivante' : 'Next case study'}><Arrow /></button>
+    <p class="cases-status" role="status"></p>
+    <button type="button" data-previous aria-label={fr ? 'Étude précédente' : 'Previous case study'}><Arrow direction="left" /></button>
+    <button type="button" data-next aria-label={fr ? 'Étude suivante' : 'Next case study'}><Arrow /></button>
   </div>}
 </section>}
 <script>
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
-    const slides = [...carousel.querySelectorAll<HTMLElement>('.case-slide')];
+    const track = carousel.querySelector<HTMLElement>('.case-track');
     const controls = carousel.querySelector<HTMLElement>('.cases-controls');
-    if (slides.length <= 1 || !controls) continue;
+    const previous = controls?.querySelector<HTMLButtonElement>('[data-previous]');
+    const next = controls?.querySelector<HTMLButtonElement>('[data-next]');
+    const status = controls?.querySelector<HTMLElement>('.cases-status');
+    if (!track || !controls || !previous || !next || !status) continue;
+
+    const cards = [...track.querySelectorAll<HTMLElement>('[data-position]')];
     let active = 0;
+    let fade: Animation | undefined;
+    previous.setAttribute('aria-disabled', 'true');
+    next.setAttribute('aria-disabled', 'false');
+    track.dataset.ready = '';
     controls.hidden = false;
-    slides.forEach((slide, index) => { slide.hidden = index !== active; });
-    for (const button of carousel.querySelectorAll<HTMLButtonElement>('[data-step]')) {
-      button.addEventListener('click', () => {
-        slides[active].hidden = true;
-        active = (active + Number(button.dataset.step) + slides.length) % slides.length;
-        slides[active].hidden = false;
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          slides[active].animate([{ opacity: .35 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
-        }
-      });
-    }
+
+    const step = (direction: number) => {
+      const index = active + direction;
+      if (index < 0 || index >= cards.length) return;
+      fade?.cancel();
+
+      active = index;
+      const order = [...cards.slice(active), ...cards.slice(0, active)];
+      order.forEach((card, position) => { card.dataset.position = String(position); });
+      track.append(...order);
+      const featured = order[0];
+      status.textContent = featured.querySelector('h3, h4')?.textContent ?? '';
+      previous.setAttribute('aria-disabled', String(active === 0));
+      next.setAttribute('aria-disabled', String(active === cards.length - 1));
+
+      if (!reducedMotion.matches && typeof featured.animate === 'function') {
+        fade = featured.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      }
+    };
+
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    let touchStart: Touch | undefined;
+    track.addEventListener('touchstart', event => {
+      touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+    }, { passive: true });
+    track.addEventListener('touchend', event => {
+      const start = touchStart;
+      touchStart = undefined;
+      const end = event.changedTouches[0];
+      if (!start || start.identifier !== end?.identifier) return;
+      const distance = end.clientX - start.clientX;
+      if (Math.abs(distance) < 50 || Math.abs(distance) <= Math.abs(end.clientY - start.clientY)) return;
+      if (event.cancelable) event.preventDefault();
+      step(distance < 0 ? 1 : -1);
+    });
   }
 </script>
 <style>
-  .cases { --heading-tracking: -2px; }
-  .cases-heading { margin-bottom: clamp(1.15rem, 2.5vw, 2.55rem); }
-  .cases-controls { display: flex; justify-content: end; gap: .65rem; margin-block-start: 1rem; }
-  .cases-heading :is(h2, h3) { font-size: var(--heading-section); line-height: .98; }
-  button {
-    display: grid;
-    place-content: center;
-    width: 2.8rem;
-    height: 2.8rem;
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--soft) 18%, transparent);
-    transition: color .22s var(--ease), border-color .24s var(--ease);
+  .cases {
+    --case-blue: #1764ff;
+    --case-gutter: max(clamp(1.25rem, 6.25vw, 6.75rem), (100% - 96rem) / 2);
+    --case-gap: clamp(.85rem, 1.4vw, 1.5rem);
+    --case-height: clamp(24rem, 30vw, 32rem);
+    min-width: 0;
+    padding-block: var(--case-padding-start, clamp(3rem, 3.4vw, 4rem)) clamp(2.5rem, 3vw, 3.25rem);
   }
-  button:hover, button:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .case-slide {
+  .cases-heading,
+  .case-track,
+  .cases-controls { margin-inline: var(--case-gutter); }
+  .cases-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+    margin-block-end: clamp(1.75rem, 3.35vw, 3.65rem);
+  }
+  .cases-heading :is(h2, h3) {
+    font-size: clamp(2.8rem, 3.85vw, 4.25rem);
+    letter-spacing: -.042em;
+    text-wrap: wrap;
+  }
+  .cases-controls button {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--soft) 18%, transparent);
+    place-items: center;
+    color: var(--ink);
+    background: var(--case-blue);
+  }
+  .case-track {
+    display: grid;
+    grid-template-columns: minmax(0, 2.85fr) repeat(2, minmax(0, 1fr));
+    gap: var(--case-gap);
+  }
+  .case-track:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 2.85fr) minmax(0, 1fr); }
+  .case-track > :global(.case-card:only-child) { grid-column: 1 / -1; }
+  .case-track[data-ready] { touch-action: pan-y pinch-zoom; }
+  .case-track[data-ready] > :global(.case-card:nth-child(n+4)) { display: none; }
+  .cases-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: clamp(.6rem, 1.4vw, 1.5rem);
+    margin-block-start: clamp(1.15rem, 2vw, 2.25rem);
+  }
+  .cases-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    transition: border-color .24s var(--ease);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .case-slide:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .case-slide + .case-slide { margin-top: .65rem; }
-  .case-slide[hidden] + .case-slide { margin-top: 0; }
-  .case-slide :global(.media) { aspect-ratio: 1.49; height: 100%; }
-  .case-copy { padding: clamp(1.15rem, 3vw, 3.4rem); align-content: center; gap: clamp(.85rem, 1.75vw, 1.4rem); }
-  .case-copy :is(h3, h4) { margin: 0; font-size: calc(var(--heading-section) * .83); line-height: 1.07; text-wrap: pretty; }
-  .case-intro { font-size: clamp(.975rem, 1.39vw, 1.2rem); line-height: 1.53; }
-  @media (max-width: 650px) {
-    .case-slide { grid-template-columns: 1fr; }
-    .case-copy { min-height: 14.5rem; }
+  .cases-controls button {
+    width: clamp(2.75rem, 3.3vw, 3.5rem);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    font-size: 1.25rem;
+  }
+  .cases-controls button[aria-disabled='true'] { background: #10172a; color: #a2aabc; cursor: default; }
+  .cases-controls button:hover:not([aria-disabled='true']) { background: #2b78ff; }
+  @media (max-width: 1100px) {
+    .cases .case-track { grid-template-columns: minmax(0, 2.5fr) minmax(13rem, 1fr); }
+    .case-track[data-ready] > :global(.case-card:nth-child(n+3)) { display: none; }
+  }
+  @media (max-width: 720px) {
+    .cases .case-track { grid-template-columns: minmax(0, 1fr); }
+    .case-track[data-ready] > :global(.case-card:nth-child(n+2)) { display: none; }
   }
 </style>

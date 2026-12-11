@@ -28,7 +28,7 @@ const footerLinks = localizedLinks([...companyLinks, { href: '/contact', label: 
     justify-items: center;
     text-align: center;
     gap: .85rem;
-    padding-block-start: clamp(1.5rem, 2.5vw, 2.25rem);
+    padding-block-start: var(--footer-content-start, clamp(1.5rem, 2.5vw, 2.25rem));
   }
   .site-footer .brand { width: 9rem; }
   .footer-bottom {

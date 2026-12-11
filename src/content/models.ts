@@ -47,6 +47,13 @@ export type CaseStudy = {
   client: string;
   title: string;
   intro: string;
+  card?: {
+    title: string;
+    subtitle?: string;
+    artwork?: 'services' | 'industries' | 'capabilities';
+    media?: string;
+    landscape?: string;
+  };
   writtenBy?: { name: string; role: string }[];
   sector: string;
   scope: string;

@@ -24,7 +24,7 @@ import { site, statistics } from '../content/site';
       <Metrics items={statistics} />
     </div>
     <TeamDirectory />
-    <AboutPurpose />
+    <AboutPurpose intro="We partner with businesses for the long term, connecting them with technology talent to help their teams deliver measurable results through technology-led transformation." />
     <section class="wrap section stack offices-section" aria-labelledby="offices">
       <p id="offices" class="lead offices-intro">We build technology teams from Paris and Casablanca.</p>
       <div class="offices">
@@ -40,25 +40,16 @@ import { site, statistics } from '../content/site';
   </div>
 </Base>
 <style>
-  :global(body:has(> main > .about-page)) {
-    --about-section-gap: clamp(3rem, 6vw, 6rem);
-  }
   .about-page {
     display: grid;
-    gap: var(--about-section-gap);
-    padding-block-start: var(--about-section-gap);
-  }
-  :global(body:has(> main > .about-page) > .page-end > .cta-banner) {
-    padding-block: var(--about-section-gap);
-  }
-  :global(body:has(> main > .about-page) > .page-end > .site-footer > .wrap) {
-    padding-block-start: 0;
+    gap: var(--space);
+    padding-block-start: var(--space);
   }
   .about-page > :global(:is(.section, .page-hero, .about-purpose)) { padding-block: 0; }
-  .about-story { display: flex; gap: clamp(1.5rem, 5vw, 5rem); }
+  .about-story { display: flex; gap: var(--space) clamp(1.5rem, 5vw, 5rem); }
   .about-story > section { flex: 1; min-width: 0; }
   @media (width > 640px) {
-    .about-story > section + section { margin-block-start: clamp(2rem, 5vw, 5rem); }
+    .about-story > section + section { margin-block-start: var(--space); }
   }
   .offices-section { justify-items: center; }
   .offices-intro {

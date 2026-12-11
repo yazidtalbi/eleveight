@@ -7,17 +7,25 @@ const values = [
   { title: 'People first', text: 'Attract, develop and retain talent.', illustration: 'people' },
   { title: 'Integrity', text: 'Follow through on our commitments and own our decisions.', illustration: 'integrity' },
 ] as const;
+
+interface Props {
+  headingId?: string;
+  heading?: string;
+  intro?: string;
+  descriptions?: Record<(typeof values)[number]['illustration'], string>;
+}
+const { headingId = 'purpose-title', heading = 'Mission & values', intro, descriptions } = Astro.props;
 ---
-<section class="about-purpose" aria-labelledby="purpose-title">
+<section class="section about-purpose" aria-labelledby={headingId}>
   <div class="wrap editorial-rows-layout">
-    <h2 id="purpose-title">Mission &amp; values</h2>
+    <h2 id={headingId}>{heading}</h2>
     <div class="purpose-content">
-      <p class="lead purpose-intro">We partner with businesses for the long term, connecting them with technology talent to help their teams deliver measurable results through technology-led transformation.</p>
+      {intro && <p class="lead purpose-intro">{intro}</p>}
       <ul class="editorial-rows-list purpose-values" role="list">
         {values.map(({ title, text, illustration }) => <li class="editorial-row purpose-value">
           <div>
             <h3 class="editorial-row-title">{title}</h3>
-            <p>{text}</p>
+            <p>{descriptions?.[illustration] ?? text}</p>
           </div>
           <PurposeValueIllustration name={illustration} />
         </li>)}
@@ -28,7 +36,7 @@ const values = [
 <style>
   .purpose-content { max-width: 55rem; }
   .purpose-intro { max-width: 35rem; }
-  .purpose-values { margin-block-start: clamp(2rem, 4vw, 4.25rem); }
+  .purpose-intro + .purpose-values { margin-block-start: clamp(2rem, 4vw, 4.25rem); }
   .purpose-value {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

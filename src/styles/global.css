@@ -246,13 +246,15 @@ body:has(> .site-header.is-hidden) .tabs { top: 0; }
 
 .interior-page {
   --heading-tracking: .01em;
-  --subsection-space: clamp(3.6rem, 7vw, 7.5rem);
+  --space: clamp(2.5rem, 4.5vw, 4rem);
 }
 .interior-page h1 { line-height: 1.03; }
 .interior-page main h2 { line-height: 1.07; }
 .interior-page h3 { line-height: 1.12; }
-.interior-page .section + .section { padding-top: clamp(1rem, 2.5vw, 3.3rem); }
-.interior-page .page-hero { padding-block: clamp(3.8rem, 8vw, 9rem) clamp(3.3rem, 6.7vw, 7rem); }
+.interior-page :is(.section, .tab-panel, .cases) { padding-block: var(--space) 0; }
+.interior-page .page-hero { padding-block: var(--space); }
+.interior-page .page-hero:has(+ .section),
+.interior-page main > .page-hero:last-child { padding-block-end: 0; }
 .page-hero-text .hero-intro, .page-hero-media {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -264,10 +266,8 @@ body:has(> .site-header.is-hidden) .tabs { top: 0; }
 .page-hero-open-frame .hero-image { --frame-ratio: 1.6; --frame-photo-width: 85%; --frame-surface: transparent; }
 .page-hero-image-first .hero-image { grid-area: 1 / 1; }
 .page-hero-image-first .hero-intro { grid-area: 1 / 2; }
-.interior-page .detail-hero { padding-block-start: clamp(1.9rem, 4.3vw, 4.7rem); }
-.interior-page .detail-body { gap: var(--subsection-space); }
+.interior-page .detail-body { gap: var(--space); }
 @media (max-width: 700px) {
-  .interior-page { --space: clamp(4.5rem, 16vw, 6rem); }
   .page-hero-text .hero-intro, .page-hero-media { grid-template-columns: minmax(0, 1fr); }
   .page-hero-text .hero-intro .lead { justify-self: start; }
   .page-hero-image-first .hero-image, .page-hero-image-first .hero-intro { grid-area: auto; }
@@ -277,13 +277,23 @@ strong, b, th { font-weight: 400; }
   .menu-toggle { margin-inline-start: 0; }
 }
 
-.business-page {
-  --directory-space: var(--space);
-}
 .page-end {
   --page-end-gap: clamp(2.75rem, 5vw, 4.5rem);
   position: relative;
   isolation: isolate;
+}
+.landing-page .page-end {
+  --page-end-start-gap: var(--page-end-gap);
+  --footer-content-start: 0;
+}
+.interior-page .page-end {
+  --page-end-start-gap: var(--space);
+  --page-end-gap: var(--space);
+  --footer-content-start: 0;
+}
+.interior-page > .site-footer {
+  --footer-content-start: 0;
+  padding-block-start: var(--space);
 }
 .page-end::before {
   content: '';

@@ -22,17 +22,16 @@ const { title, intro, artwork } = Astro.props;
     grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
     align-items: center;
     gap: clamp(1.3rem, 4vw, 4rem);
-    min-height: clamp(23rem, 35vw, 38rem);
-    padding-block: clamp(2rem, 4.6vw, 5rem);
+    padding-block: var(--space);
   }
-  .business-hero-copy { gap: clamp(1rem, 2vw, 2.2rem); align-self: end; padding-block-end: clamp(1.25rem, 5vw, 5rem); }
+  .business-hero-copy { gap: clamp(1rem, 2vw, 2.2rem); align-self: end; padding-block-end: calc(var(--space) / 2); }
   .business-hero h1 {
     font-size: var(--heading-hero);
     line-height: .93;
   }
   .business-hero .lead { font-size: clamp(1.1rem, 1.85vw, 1.65rem); max-width: 29ch; }
   @media (max-width: 720px) {
-    .business-hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: .85rem; padding-block: clamp(2.3rem, 7vw, 4.25rem) 1rem; }
+    .business-hero-inner { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
     .business-hero-copy { padding-block-end: 0; }
     .business-hero h1 { font-size: clamp(3.2rem, 10vw, 5.25rem); }
     .business-hero-inner :global(.business-art) { justify-self: end; width: min(100%, 28rem); }

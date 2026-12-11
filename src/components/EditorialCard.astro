@@ -1,9 +1,8 @@
 ---
 import Media from './Media.astro';
 import Arrow from './Arrow.astro';
-interface Props { title: string; href: string; media: string; category?: string; excerpt?: string; isCaseStudy?: boolean }
-const { title, href, media, category, excerpt, isCaseStudy = false } = Astro.props;
-const isCase = category === 'Case study' || isCaseStudy;
+interface Props { title: string; href: string; media: string; category?: string; excerpt?: string }
+const { title, href, media, category, excerpt } = Astro.props;
 ---
 <a {href} class="editorial-card image-zoom">
   <Media id={media} class="editorial-card-media" sizes="(max-width: 540px) 92vw, (max-width: 900px) 44vw, 28vw" />
@@ -11,7 +10,7 @@ const isCase = category === 'Case study' || isCaseStudy;
     {category && <span class="eyebrow">{category}</span>}
     <h3>{title}</h3>
     {excerpt && <p class="editorial-card-excerpt">{excerpt}</p>}
-    <span class="editorial-card-link">{isCase ? 'Read case study' : 'Read article'} <Arrow /></span>
+    <span class="editorial-card-link">Read article <Arrow /></span>
   </div>
 </a>
 <style>

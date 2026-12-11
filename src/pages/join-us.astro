@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Action from '../components/Action.astro';
 import Arrow from '../components/Arrow.astro';
-import PurposeValueIllustration from '../components/PurposeValueIllustration.astro';
+import AboutPurpose from '../components/AboutPurpose.astro';
 import Media from '../components/Media.astro';
 import { getJobs, getTeam, getTestimonials, previewContent } from '../lib/content';
 import { site } from '../content/site';
@@ -55,12 +55,6 @@ const jobs = showPreviewJobs ? [
   },
 ] : publishedJobs;
 const application = '/contact?type=talent';
-const values = [
-  { illustration: 'impact', title: 'Impact', text: 'Work on technology projects where your expertise can make a difference.' },
-  { illustration: 'excellence', title: 'Excellence', text: 'Speak with recruiters who understand your stack and career goals.' },
-  { illustration: 'people', title: 'People first', text: 'Stay in touch with your Eleveight contact during your assignment.' },
-  { illustration: 'integrity', title: 'Integrity', text: 'Get clear information about the role and feedback as you go.' },
-] as const;
 ---
 <Base>
   <PageHero title="Careers" intro="Bring your expertise to technology projects that fit your skills and where you want to go next. Explore permanent roles and freelance assignments, with an Eleveight contact who stays in touch after you start." media="home-careers" class="page-hero-open-frame">
@@ -123,31 +117,23 @@ const values = [
     })}
   </section>
 
-  <section class="wrap section stack career-values" aria-labelledby="working-with-us">
-    <h2 id="working-with-us">Working With Us</h2>
-    <div class="values-grid">
-      {values.map(({ illustration, title, text }) => <article class="stack">
-        <PurposeValueIllustration name={illustration} />
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </article>)}
-    </div>
-  </section>
+  <AboutPurpose
+    headingId="working-with-us"
+    heading="Working With Us"
+    descriptions={{
+      impact: 'Work on technology projects where your expertise can make a difference.',
+      excellence: 'Speak with recruiters who understand your stack and career goals.',
+      people: 'Stay in touch with your Eleveight contact during your assignment.',
+      integrity: 'Get clear information about the role and feedback as you go.',
+    }}
+  />
 </Base>
 <style>
-  .team-life, .career-values { gap: clamp(1.15rem, 2.4vw, 2.5rem); }
-  .team-stories, .values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.1rem, 3vw, 3rem); }
-  .values-grid {
-    --value-illustration-width: clamp(3.5rem, 5.5vw, 4.75rem);
-    --value-illustration-color: var(--navy);
-    --value-illustration-highlight: var(--navy);
-  }
-  .team-stories article, .values-grid article { align-content: start; gap: .75rem; }
+  .team-life { gap: clamp(1.15rem, 2.4vw, 2.5rem); }
+  .team-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.1rem, 3vw, 3rem); }
+  .team-stories article { align-content: start; gap: .75rem; }
   .team-stories :global(.media) { aspect-ratio: 1.9; }
   .team-stories h3 { font-size: var(--heading-card); }
-  .values-grid article { background: var(--soft); color: var(--navy); padding: clamp(1.25rem, 3.8vw, 3.8rem); }
-  .values-grid p { color: inherit; }
-  .values-grid h3 { font-size: var(--heading-card); }
   .job-list {
     --job-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .55fr) 2rem;
   }
@@ -193,7 +179,7 @@ const values = [
   .job-apply { min-inline-size: min(7rem, 24vw); }
   .job-apply:disabled, .job-apply:disabled:hover { cursor: default; border-color: transparent; }
   @media (max-width: 660px) {
-    .team-stories, .values-grid { grid-template-columns: 1fr; }
+    .team-stories { grid-template-columns: 1fr; }
     .job-columns { display: none; }
     .job-summary {
       grid-template-columns: minmax(0, 1fr) auto 2rem;

@@ -1,4 +1,5 @@
 .home {
+  --case-padding-start: clamp(3rem, 3.4vw, 4rem);
   --home-contact-gap: clamp(4rem, 7vw, 7rem);
   background: var(--navy);
 }
@@ -120,7 +121,6 @@
   from { opacity: 0; translate: 0 .75rem; }
   to { opacity: 1; translate: 0 0; }
 }
-.home-contact { padding-block-end: clamp(3rem, 6vw, 6rem); }
 .home-contact .logo-strip h2 { font-family: var(--sans); font-weight: 400; letter-spacing: normal; }
 @media (max-width: 960px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); }

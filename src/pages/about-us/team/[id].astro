@@ -32,11 +32,11 @@ const draft = person.status === 'draft';
 </Base>
 <style>
   .team-profile { --team-portrait-ratio: 4 / 5; }
-  .profile-heading { margin-bottom: clamp(1.75rem, 4.5vw, 4.5rem); }
+  .profile-heading { margin-block-end: var(--space); }
   .profile-back { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; margin-bottom: .75rem; color: var(--soft); text-decoration: none; }
   .profile-back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
   .profile-role { color: var(--soft); font-size: clamp(1.2rem, 2.5vw, 1.75rem); margin-top: .55rem; }
-  .profile-content { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: start; gap: clamp(1.5rem, 5vw, 4.75rem); }
+  .profile-content { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: start; gap: var(--space) clamp(1.5rem, 5vw, 4.75rem); }
   .profile-bio { background: var(--surface); border-block-start: 2px solid var(--accent); padding: clamp(1.25rem, 3.5vw, 3rem); }
   .profile-bio h2 { font-size: clamp(1.9rem, 3.3vw, 2.75rem); }
   .profile-bio p { max-width: 60ch; margin-top: 1rem; }

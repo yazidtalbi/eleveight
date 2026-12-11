@@ -2,7 +2,8 @@
   --capabilities-offset: clamp(4rem, 29vw, 20.5rem);
   --card-stack-gap: clamp(1.25rem, 4vw, 3.25rem);
   display: grid;
-  padding-block: clamp(1.75rem, 4vw, 4rem) clamp(3.5rem, 7vw, 7rem);
+  /* The final Capabilities card finishes above its layout position when animated. */
+  padding-block: clamp(1.75rem, 4vw, 4rem) calc(var(--case-padding-start) - var(--capabilities-travel, 0px));
 }
 .expertise-heading-track { margin-block-end: clamp(2.75rem, 6vw, 6rem); }
 .home-expertise h2 {
@@ -23,27 +24,20 @@
   gap: var(--card-stack-gap) var(--card-gap);
 }
 .expertise-card {
-  --card-color: var(--soft);
-  --card-ink: var(--navy);
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   aspect-ratio: 6 / 5;
   text-decoration: none;
   border: 1px solid var(--card-color);
-  background: var(--card-color);
-  color: var(--card-ink);
   overflow: hidden;
 }
 .expertise-card-services { grid-area: 1 / 1; }
 .expertise-card-capabilities {
   grid-area: 2 / 2;
-  --card-color: color-mix(in srgb, var(--accent) 80%, var(--navy));
-  --card-ink: #fff;
 }
 .expertise-card-industries {
   grid-area: 1 / 3;
-  --card-color: var(--ink);
   margin-block-start: calc(2 * var(--card-step));
   margin-block-end: calc(var(--card-gap) + var(--card-motion-clearance, 0px));
 }
@@ -64,7 +58,6 @@
     --cards-offset: calc(var(--heading-offset) + clamp(5.5rem, 9vw, 10.5rem));
     position: relative;
     isolation: isolate;
-    padding-block-end: clamp(2rem, 4vw, 4rem);
   }
   .expertise-heading-track {
     position: absolute;
@@ -112,42 +105,6 @@
   from { transform: translateY(var(--card-travel)); }
   to { transform: translateY(calc(-1 * var(--card-travel))); }
 }
-.expertise-card-panel {
-  --arc-rotation: -32deg;
-}
-.expertise-card-panel::before, .expertise-card-panel::after {
-  content: '';
-  position: absolute;
-  width: 134%;
-  height: 57%;
-  border: 1px solid rgb(2 6 24 / 19%);
-  border-radius: 50%;
-  rotate: var(--arc-rotation);
-}
-.expertise-card-panel::before { inset: 17% auto auto -24%; }
-.expertise-card-panel::after { inset: 44% auto auto 14%; }
-.expertise-card-capabilities .expertise-card-panel { --arc-rotation: 33deg; }
-.expertise-card-capabilities .expertise-card-panel::before,
-.expertise-card-capabilities .expertise-card-panel::after {
-  inset: 4% auto auto 29%;
-  width: 76%;
-  height: 55%;
-  border-radius: 0;
-  transform: skewY(-12deg);
-}
-.expertise-card-capabilities .expertise-card-panel::after { inset: 29% auto auto 4%; }
-.expertise-card-industries .expertise-card-panel { --arc-rotation: 0deg; }
-.expertise-card-industries .expertise-card-panel::before,
-.expertise-card-industries .expertise-card-panel::after {
-  inset: 31% auto auto -22%;
-  width: 146%;
-  height: 0;
-  border: 0;
-  border-block-start: 1px solid rgb(2 6 24 / 19%);
-  border-radius: 0;
-  rotate: 27deg;
-}
-.expertise-card-industries .expertise-card-panel::after { inset-block-start: 56%; rotate: -48deg; }
 .expertise-card-copy {
   --card-copy-padding: clamp(.5rem, 1.35vw, 1.05rem);
   position: relative;

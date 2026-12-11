@@ -18,6 +18,7 @@ export const getJobs = () => jobs.filter(item => item.status === 'approved');
 export const getTeam = () => team.filter(item => item.status === 'approved');
 export const getTestimonials = () => testimonials.filter(item => item.status === 'approved');
 export const caseHref = (slug: string) => `/insights/case-studies/${slug}`;
+export const caseLibraryHref = '/insights?type=case#library';
 export const articleHref = (slug: string) => `/insights/${slug}`;
 export const capabilityLabel = (slug: string) => capabilities.find(item => item.slug === slug)?.label ?? '';
 export const serviceLabel = (slug: string) => services.find(item => item.slug === slug)?.label ?? '';
