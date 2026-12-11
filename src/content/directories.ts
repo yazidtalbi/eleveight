@@ -134,6 +134,7 @@ export const capabilities: Entry[] = [
       details('Project Scope', 'scope', [
         ['Architecture Design & Implementation', 'We support the design and implementation of architectural frameworks aligned with your business and technology requirements.'],
         ['Impact Tracking & Reporting', 'We define relevant indicators to monitor architectural initiatives and assess their business impact.'],
+        ['Technology Roadmaps', 'We turn architecture priorities into practical roadmaps with clear milestones, dependencies and next steps.'],
       ]),
     ],
   },
@@ -191,6 +192,8 @@ export const capabilities: Entry[] = [
       ]),
       details('Project Scope', 'scope', [
         ['Security & Risk Priorities', 'We assess your security landscape to identify critical risks and define clear priorities.'],
+        ['Security Assessments', 'We review systems and controls to identify vulnerabilities and focus remediation where it matters most.'],
+        ['Governance & Compliance', 'We help align security policies, controls and reporting with business needs and applicable requirements.'],
       ]),
     ],
   },
