@@ -43,6 +43,13 @@ export const site = {
     { id: 'casablanca', city: 'Casablanca', country: 'Morocco', media: 'office-casablanca', address: '290 bd Zoulikha Nassiri, Casablanca' },
   ] satisfies Office[],
   logos: clientLogos,
+  technologyLogos: [
+    { name: 'SAP', src: '/brand/technologies/sap.svg', width: 412, height: 204 },
+    { name: 'Salesforce', src: '/brand/technologies/salesforce.jpg', width: 4000, height: 2250 },
+    { name: 'Microsoft Dynamics 365', src: '/brand/technologies/dynamics-365.svg', width: 96, height: 96 },
+    { name: 'ServiceNow', src: '/brand/technologies/servicenow.png', width: 960, height: 540 },
+    { name: 'Data & AI', src: '/brand/technologies/data-ai.svg', width: 96, height: 96 },
+  ],
 };
 
 export const statistics: (Metric & { labelFr: string })[] = [

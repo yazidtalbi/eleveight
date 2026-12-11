@@ -19,3 +19,11 @@ The following Unsplash photos are used on case study and insight pages. Each sou
 - **People working in a modern office** — [Unsplash photo](https://unsplash.com/photos/people-working-at-computers-in-a-modern-office-Ds5FesTkKhk)
 - **People working at computer monitors** — [Unsplash photo](https://unsplash.com/photos/people-coding-at-monitors-in-workspace-Im_cQ6hQo10)
 - **Team working on computers in an office** — [Unsplash photo](https://unsplash.com/photos/a-group-of-people-working-on-computers-in-an-office-9qkFN2GvQTo)
+
+## Technology marks
+
+- **SAP** — [Wikimedia Commons SVG](https://commons.wikimedia.org/wiki/File:SAP_2011_logo.svg), sourced from SAP’s current logo system.
+- **Salesforce** — [Salesforce Newsroom logo](https://www.salesforce.com/news/salesforce-logo/).
+- **Microsoft Dynamics 365** — [Microsoft Learn icon package](https://learn.microsoft.com/en-us/dynamics365/get-started/icons).
+- **ServiceNow** — [ServiceNow Newsroom logo](https://newsroom.servicenow.com/resources/media-resources/default.aspx).
+- **Data & AI** — Original Eleveight icon.

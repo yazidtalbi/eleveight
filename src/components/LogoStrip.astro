@@ -2,18 +2,22 @@
 import { site } from '../content/site';
 import { previewContent } from '../lib/content';
 import type { Locale } from '../content/models';
-interface Props { locale?: Locale; compact?: boolean; showControls?: boolean }
+interface Props { locale?: Locale; compact?: boolean; showControls?: boolean; collection?: 'clients' | 'technologies' }
 const fr = Astro.props.locale === 'fr';
-const { compact = false, showControls = true } = Astro.props;
-const logos = site.logos.filter(logo => previewContent || (logo.status === 'approved' && logo.src));
+const { compact = false, showControls = true, collection = 'clients' } = Astro.props;
+const technologies = collection === 'technologies';
+const logos = technologies ? site.technologyLogos : site.logos.filter(logo => previewContent || (logo.status === 'approved' && logo.src));
+const heading = technologies ? (fr ? 'Plateformes et expertise technologique' : 'Platforms and technology expertise') : fr ? 'Ils nous font confiance' : compact ? 'Trusted by leading organizations' : 'Trusted by our clients';
 ---
-{logos.length > 0 && <section class:list={['logo-strip', { 'logo-strip-compact': compact }]} aria-label={fr ? 'Nos clients' : 'Clients'} data-logo-strip={logos.length > 1 ? '' : undefined}>
-  <h2>{fr ? 'Ils nous font confiance' : compact ? 'Trusted by leading organizations' : 'Trusted by our clients'}</h2>
+{logos.length > 0 && <section class:list={['logo-strip', { 'logo-strip-compact': compact, 'logo-strip-technologies': technologies }]} aria-label={technologies ? heading : fr ? 'Nos clients' : 'Clients'} data-logo-strip={logos.length > 1 ? '' : undefined}>
+  <h2>{heading}</h2>
   <div class="logo-window">
     <div class="logo-track">
       {(logos.length > 1 ? [false, true] : [false]).map(duplicate => <ul aria-hidden={duplicate ? 'true' : undefined}>
         {logos.map(logo => <li>
-          {logo.src ? <img src={logo.src} width={logo.width} height={logo.height} alt={logo.name} loading="lazy" /> : <span>{logo.name}</span>}
+          {technologies
+            ? <><div class="technology-logo-tile"><img src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" /></div><span class="technology-logo-name">{logo.name}</span></>
+            : logo.src ? <img src={logo.src} width={logo.width} height={logo.height} alt={logo.name} loading="lazy" /> : <span>{logo.name}</span>}
         </li>)}
       </ul>)}
     </div>
@@ -99,9 +103,20 @@ const logos = site.logos.filter(logo => previewContent || (logo.status === 'appr
   .logo-strip-compact li { min-height: 2.25rem; }
   .logo-strip-compact img { max-height: 2.25rem; max-width: min(100%, 7.75rem); opacity: .9; }
   .logo-strip-compact button { bottom: .5rem; }
+  .logo-strip-technologies { padding-block: clamp(2rem, 3.5vw, 3.75rem); border-block: 1px solid var(--line); }
+  .logo-strip-technologies li { width: clamp(13rem, 19vw, 18rem); min-height: 4.75rem; justify-content: flex-start; gap: clamp(.75rem, 1.4vw, 1.1rem); }
+  .logo-strip-technologies .technology-logo-tile { display: grid; flex: none; place-items: center; width: clamp(3.5rem, 5vw, 4.25rem); aspect-ratio: 1; overflow: hidden; padding: .55rem; border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); border-radius: .75rem; background: #f8fafc; }
+  .logo-strip-technologies .technology-logo-tile img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; filter: none; opacity: 1; }
+  .logo-strip-technologies .technology-logo-tile img[src*="salesforce"] { object-fit: cover; }
+  .logo-strip-technologies .technology-logo-name { color: var(--ink); opacity: 1; font-size: clamp(.95rem, 1.25vw, 1.15rem); line-height: 1.25; }
+  .logo-strip-technologies:not(.is-animated) ul { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .logo-strip-technologies:not(.is-animated) li { width: auto; }
   @media (max-width: 700px) {
     .logo-strip:not(.is-animated) ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .logo-strip-compact { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
     .logo-strip-compact h2 { border: 0; padding: 0; justify-content: center; }
+    .logo-strip-technologies { padding-block: 1.5rem; }
+    .logo-strip-technologies:not(.is-animated) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .logo-strip-technologies:not(.is-animated) li { gap: .65rem; }
   }
 </style>

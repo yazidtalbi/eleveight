@@ -3,6 +3,7 @@ import Media from './Media.astro';
 import Action from './Action.astro';
 import Arrow from './Arrow.astro';
 import CaseCarousel from './CaseCarousel.astro';
+import LogoStrip from './LogoStrip.astro';
 import RelatedDirectory from './RelatedDirectory.astro';
 import type { Entry } from '../content/models';
 import { type Directory, articleHref, getArticle, getCases, getDirectory } from '../lib/content';
@@ -74,6 +75,7 @@ const processIcons = [
       </div>
     </section>}
   </div>
+  <LogoStrip collection="technologies" />
 </article>
 
 <style>
