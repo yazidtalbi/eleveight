@@ -4,11 +4,12 @@ import Action from './Action.astro';
 import LogoStrip from './LogoStrip.astro';
 import Metrics from './Metrics.astro';
 import CaseCarousel from './CaseCarousel.astro';
-import { getCases, previewContent } from '../lib/content';
+import { articleHref, capabilityLabel, getArticles, getCases, previewContent } from '../lib/content';
 import { statistics } from '../content/site';
+import { insightCardColors } from '../content/insight-colors';
 import '../styles/home-expertise.css';
 import '../styles/home.css';
-import type { Locale } from '../content/models';
+import type { CaseStudy, Locale } from '../content/models';
 
 const { locale = 'en' } = Astro.props as { locale?: Locale };
 const fr = locale === 'fr';
@@ -30,6 +31,17 @@ const gateways = [
   },
 ];
 const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metric.labelFr : metric.label }));
+const articles = getArticles();
+const articleCards: CaseStudy[] = articles.map(article => ({
+  slug: article.slug, title: article.title, intro: article.excerpt,
+  client: '', sector: capabilityLabel(article.topic), scope: '', media: article.media,
+  body: { challenge: '', solution: '', results: '' }, metrics: [], services: [],
+  capabilities: [article.topic], status: article.status,
+  card: { title: article.title, subtitle: capabilityLabel(article.topic), artwork: 'capabilities', media: article.media },
+}));
+const homeInsights = [...getCases(), ...articleCards];
+const articleLinks = Object.fromEntries(articles.map(article => [article.slug, articleHref(article.slug)]));
+const articleLabels = Object.fromEntries(articles.map(article => [article.slug, fr ? 'Lire l’article' : 'Read article']));
 ---
 <div class="home">
   <section class="home-hero" aria-labelledby="home-title">
@@ -86,7 +98,7 @@ const presenceMetrics = statistics.map(metric => ({ ...metric, label: fr ? metri
     </div>
   </section>
 
-  <CaseCarousel items={getCases()} {locale} />
+  <CaseCarousel items={homeInsights} {locale} title={fr ? 'Actualités et analyses' : 'Insights'} hrefs={articleLinks} linkLabels={articleLabels} colors={insightCardColors} allHref="/insights" allLabel={fr ? 'Voir toutes les analyses' : 'See all insights'} outlineControls />
 
   <section class="section home-careers" aria-labelledby="home-careers-title">
     <div class="wrap careers-stage">

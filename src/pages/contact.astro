@@ -6,7 +6,7 @@ import ContactForm from '../components/ContactForm.astro';
 import ContactDetails from '../components/ContactDetails.astro';
 const journeys = [{ slug: 'client', label: 'I’m a client' }, { slug: 'talent', label: 'I’m a talent' }] as const;
 ---
-<Base footerCta={false}>
+<Base>
   <PageHero title="Contact" intro="Tell us about your technology project or the kind of work you’re looking for." />
   <Tabs layout="strip" items={[...journeys]} param="type" label="Contact options">
     {journeys.map(journey => <section class="wrap tab-panel contact-layout" id={`panel-${journey.slug}`}>

@@ -35,6 +35,7 @@ export type Article = {
   kind: 'article' | 'news';
   media: string;
   body: RichBlock[];
+  pdf?: string;
   takeaways?: string[];
   author?: string;
   date?: string;
@@ -59,6 +60,7 @@ export type CaseStudy = {
   scope: string;
   media: string;
   body: { challenge: string; solution: string; results: string };
+  pdf?: string;
   metrics: Metric[];
   services: string[];
   capabilities: string[];

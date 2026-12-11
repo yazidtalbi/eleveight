@@ -5,19 +5,19 @@ import Action from './Action.astro';
 import Arrow from './Arrow.astro';
 import CaseCard from './CaseCard.astro';
 
-interface Props { items: CaseStudy[]; locale?: Locale; nested?: boolean; related?: boolean }
-const { items, locale, nested, related } = Astro.props;
+interface Props { items: CaseStudy[]; locale?: Locale; nested?: boolean; related?: boolean; title?: string; hrefs?: Record<string, string>; linkLabel?: string; linkLabels?: Record<string, string>; allHref?: string; allLabel?: string; showAll?: boolean; colors?: string[]; showSubtitle?: boolean; outlineControls?: boolean }
+const { items, locale, nested, related, title, hrefs, linkLabel, linkLabels, allHref, allLabel, showAll = true, colors, showSubtitle = true, outlineControls = false } = Astro.props;
 const fr = locale === 'fr';
 const Heading = nested ? 'h3' : 'h2';
-const label = related ? 'Related case studies' : fr ? 'Études de cas' : 'Case studies';
+const label = title ?? (related ? 'Related case studies' : fr ? 'Études de cas' : 'Case studies');
 ---
-{items.length > 0 && <section class="cases" aria-label={label} data-carousel>
+{items.length > 0 && <section class:list={['cases', { 'cases-outline-controls': outlineControls }]} aria-label={label} data-carousel>
   <div class="cases-heading">
     <Heading>{label}</Heading>
-    <Action href={caseLibraryHref} label={fr ? 'Voir toutes les études de cas' : 'See all case studies'} hreflang={fr ? 'en' : undefined} variant="text" />
+    {showAll && <Action href={allHref ?? caseLibraryHref} label={allLabel ?? (fr ? 'Voir toutes les études de cas' : 'See all case studies')} hreflang={fr ? 'en' : undefined} variant="text" />}
   </div>
   <div class="case-track" data-lenis-prevent-horizontal>
-    {items.map((item, position) => <CaseCard {item} {locale} {position} heading={nested ? 'h4' : 'h3'} />)}
+    {items.map((item, position) => <CaseCard {item} {locale} {position} href={hrefs?.[item.slug]} linkLabel={linkLabels?.[item.slug] ?? linkLabel} {showSubtitle} cardColor={colors?.[position % colors.length]} heading={nested ? 'h4' : 'h3'} />)}
   </div>
   {items.length > 1 && <div class="cases-controls" hidden>
     <p class="cases-status" role="status"></p>
@@ -144,6 +144,9 @@ const label = related ? 'Related case studies' : fr ? 'Études de cas' : 'Case s
   }
   .cases-controls button[aria-disabled='true'] { background: #10172a; color: #a2aabc; cursor: default; }
   .cases-controls button:hover:not([aria-disabled='true']) { background: #2b78ff; }
+  .cases-outline-controls .cases-controls button { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .cases-outline-controls .cases-controls button[aria-disabled='true'] { background: transparent; color: #7b879b; border-color: #28354b; }
+  .cases-outline-controls .cases-controls button:hover:not([aria-disabled='true']) { background: transparent; border-color: var(--accent); color: var(--accent); }
   @media (max-width: 1100px) {
     .cases .case-track { grid-template-columns: minmax(0, 2.5fr) minmax(13rem, 1fr); }
     .case-track[data-ready] > :global(.case-card:nth-child(n+3)) { display: none; }

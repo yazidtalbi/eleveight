@@ -5,11 +5,11 @@ import Arrow from './Arrow.astro';
 import CaseCarousel from './CaseCarousel.astro';
 import RelatedDirectory from './RelatedDirectory.astro';
 import type { Entry } from '../content/models';
-import { type Directory, articleHref, getArticle, getCase, getDirectory } from '../lib/content';
+import { type Directory, articleHref, getArticle, getCases, getDirectory } from '../lib/content';
 
 interface Props { kind: Directory; entry: Entry }
 const { kind, entry } = Astro.props;
-const cases = (entry.cases ?? []).flatMap(slug => getCase(slug) ?? []);
+const cases = getCases();
 const related = (entry.related ?? []).flatMap(slug => getArticle(slug) ?? []);
 const relatedKind = kind === 'industries' ? 'capabilities' : 'industries';
 const relatedEntries = getDirectory(relatedKind).filter(item =>
@@ -100,6 +100,9 @@ const processIcons = [
     gap: 0 clamp(1.25rem, 3vw, 2.5rem);
   }
   .directory-columns .directory-scope { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 741px) {
+    .directory-scope .directory-item-title { min-height: 2.5em; }
+  }
   .directory-detail .editorial-row {
     border-block-start: 0;
     padding-block: clamp(1rem, 2vw, 1.75rem);

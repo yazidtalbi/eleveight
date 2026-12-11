@@ -26,6 +26,7 @@ import { site, statistics } from '../content/site';
     <TeamDirectory />
     <AboutPurpose intro="We partner with businesses for the long term, connecting them with technology talent to help their teams deliver measurable results through technology-led transformation." />
     <section class="wrap section stack offices-section" aria-labelledby="offices">
+      <img class="offices-map" src={site.brand.world} width="680" height="380" alt="" loading="lazy" decoding="async" />
       <p id="offices" class="lead offices-intro">We build technology teams from Paris and Casablanca.</p>
       <div class="offices">
         {site.offices.map(office => <article class="office-location">
@@ -51,25 +52,5 @@ import { site, statistics } from '../content/site';
   @media (width > 640px) {
     .about-story > section + section { margin-block-start: var(--space); }
   }
-  .offices-section { justify-items: center; }
-  .offices-intro {
-    max-width: 40ch;
-    color: #fff;
-    opacity: .5;
-    font-family: var(--sans);
-    font-size: clamp(1.4rem, 2.5vw, 2.3rem);
-    font-weight: var(--heading-weight);
-    line-height: 1.2;
-    text-align: center;
-    text-wrap: balance;
-  }
-  .offices { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.25rem clamp(1.5rem, 5vw, 5rem); max-width: 100%; }
-  .office-location { display: grid; grid-template-columns: clamp(4rem, 11vw, 9rem) minmax(0, 1fr); align-items: center; gap: clamp(.8rem, 2vw, 1.75rem); }
-  .office-location :global(.media) { aspect-ratio: 1.45; }
-  .office-location h3 { font-size: clamp(2.5rem, 6vw, 6.25rem); line-height: .95; overflow-wrap: anywhere; }
-  .office-location p { margin-top: .45rem; font-size: .9375rem; }
-  @media (max-width: 640px) {
-    .about-story { flex-direction: column; }
-    .offices { display: grid; grid-template-columns: minmax(0, 1fr); }
-  }
+  @media (max-width: 640px) { .about-story { flex-direction: column; } }
 </style>

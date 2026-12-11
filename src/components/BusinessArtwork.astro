@@ -1,15 +1,15 @@
 ---
-export type Artwork = 'services' | 'capabilities' | 'industries';
+export type Artwork = 'services' | 'capabilities' | 'industries' | 'insights';
 
 interface Props { artwork: Artwork }
 const { artwork } = Astro.props;
 ---
 <img
   class="business-art"
-  src={`/pages/${artwork}.webp`}
+  src={artwork === 'insights' ? '/pages/insights-floating-cards.webp' : `/pages/${artwork}.webp`}
   alt=""
-  width="1536"
-  height="1024"
+  width={artwork === 'insights' ? 1671 : 1536}
+  height={artwork === 'insights' ? 941 : 1024}
   fetchpriority="high"
 />
 <style>

@@ -1,6 +1,6 @@
 ---
 import Arrow from './Arrow.astro';
-interface Props { href: string; label: string; variant?: 'solid' | 'outline' | 'text'; arrow?: boolean; current?: boolean; hreflang?: string }
-const { href, label, variant = 'solid', arrow = true, current, hreflang } = Astro.props;
+interface Props { href: string; label: string; variant?: 'solid' | 'outline' | 'text'; arrow?: boolean; current?: boolean; hreflang?: string; download?: boolean }
+const { href, label, variant = 'solid', arrow = true, current, hreflang, download } = Astro.props;
 ---
-<a class:list={['action', `action-${variant}`]} {href} {hreflang} aria-current={current ? 'page' : undefined}>{label}{arrow && <Arrow />}</a>
+<a class:list={['action', `action-${variant}`]} {href} {hreflang} {download} aria-current={current ? 'page' : undefined}>{label}{arrow && <Arrow />}</a>

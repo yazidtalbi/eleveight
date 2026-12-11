@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Media from '../../components/Media.astro';
 import RichText from '../../components/RichText.astro';
-import EditorialCard from '../../components/EditorialCard.astro';
+import LinkedInIcon from '../../components/LinkedInIcon.astro';
+import { companyTeam } from '../../content/team';
 import { articleHref, capabilityLabel, getArticles, getCases, getTeam, caseHref, tabLink } from '../../lib/content';
 import type { Article } from '../../content/models';
 export function getStaticPaths() {
@@ -12,6 +13,7 @@ export function getStaticPaths() {
 const { article } = Astro.props as { article: Article };
 const breadcrumbs = [{ label: 'Insights', href: '/insights' }, { label: article.title, href: articleHref(article.slug) }];
 const author = getTeam().find(person => person.id === article.author);
+const byline = companyTeam.slice(0, 2);
 const words = article.body.flatMap(block => 'text' in block ? [block.text] : block.type === 'list' ? block.items : []).join(' ').trim().split(/\s+/).filter(Boolean);
 const minutes = Math.max(1, Math.ceil(words.length / 220));
 const published = article.date ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(article.date)) : '';
@@ -24,26 +26,74 @@ const schema = Astro.site && author && article.date && article.status === 'appro
 }] : [];
 ---
 <Base seo={article.seo ?? { title: article.title, description: article.excerpt }} {breadcrumbs} {schema} noindex={article.status === 'draft'}>
-  <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
+  <div class="case-breadcrumb-band">
+    <div class="wrap"><Breadcrumbs items={breadcrumbs} /></div>
+  </div>
   <article>
-    <header class="wrap page-hero detail-hero stack">
-      <a class="eyebrow" href={tabLink('capabilities', article.topic)}>{capabilityLabel(article.topic)}</a>
-      <h1>{article.title}</h1>
-      <p class="lead">{article.excerpt}</p>
-      <p class="metadata">{author && <>{author.name} · </>}{article.date && <><time datetime={article.date}>{published}</time> · </>}{minutes} min read</p>
-      {article.status === 'draft' && <p class="help">Draft article for review.</p>}
+    <header class="wrap page-hero detail-hero article-hero">
+      <div class="article-hero-copy stack">
+        <a class="eyebrow" href={tabLink('capabilities', article.topic)}>{capabilityLabel(article.topic)}</a>
+        <h1>{article.title}</h1>
+        <p class="lead">{article.excerpt}</p>
+        <p class="metadata">{article.date && <><time datetime={article.date}>{published}</time> · </>}{minutes} min read</p>
+        {article.status === 'draft' && <p class="help">Draft article for review.</p>}
+      </div>
+      <aside class="article-author" aria-label="Written by">
+        <p class="article-author-label">Written by</p>
+        <ul>
+          {byline.map(person => <li>
+            <span class="article-author-name">{person.name}</span>
+            <span class="article-author-role">{person.role}</span>
+            {person.linkedIn && <a class="article-author-linkedin" href={person.linkedIn} aria-label={`${person.name} on LinkedIn`}><LinkedInIcon /></a>}
+          </li>)}
+        </ul>
+      </aside>
     </header>
     <Media id={article.media} class="wrap" eager />
     <div class="wrap section reading detail-body">
       {article.takeaways?.length && <section class="takeaways stack"><h2>In brief</h2><ul>{article.takeaways.map(item => <li>{item}</li>)}</ul></section>}
+      {article.slug === 'ai-agents-production' && <section class="article-statistics" aria-labelledby="agent-statistics-title">
+        <h2 id="agent-statistics-title">AI agents by the numbers</h2>
+        <dl>
+          <div><dd>71%</dd><dt>of surveyed enterprises have agents in production in 2026, up from 40% in 2025.</dt></div>
+          <div><dd>31%</dd><dt>of workflows automated at the average enterprise in a separate CrewAI survey.</dt></div>
+          <div><dd>66%</dd><dt>of organisations report productivity and efficiency gains from enterprise AI.</dt></div>
+        </dl>
+        <p class="article-sources">Sources: Zapier, CrewAI and Deloitte. The surveys cover different populations.</p>
+        <h3>Agent adoption in Zapier’s survey</h3>
+        <div class="article-table"><table><thead><tr><th scope="col">Status</th><th scope="col">2025</th><th scope="col">2026</th></tr></thead><tbody><tr><th scope="row">Using or testing agents</th><td>72%</td><td>88%</td></tr><tr><th scope="row">In production</th><td>40%</td><td>71%</td></tr><tr><th scope="row">Still testing</th><td>32%</td><td>17%</td></tr></tbody></table></div>
+      </section>}
       <div class="flow"><RichText blocks={article.body} /></div>
       {author?.bio && <section class="stack"><h2>Author</h2><h3>{author.name}</h3><p>{author.role}</p><p>{author.bio}</p></section>}
     </div>
   </article>
-  {(related.length > 0 || cases.length > 0) && <section class="wrap section stack">
-    <h2>Related reading</h2>
-    <div class="editorial-grid">
-      {related.length ? related.map(item => <EditorialCard title={item.title} href={articleHref(item.slug)} media={item.media} category="Expert article" />) : cases.map(item => <EditorialCard title={item.title} href={caseHref(item.slug)} media={item.media} category="Case study" />)}
-    </div>
+  {(related.length > 0 || cases.length > 0) && <section class="wrap section related-reading">
+    <h2>Related insights</h2>
+    <ul>
+      {related.length ? related.map(item => <li><a href={articleHref(item.slug)}><span aria-hidden="true">↗</span>{item.title}</a></li>) : cases.map(item => <li><a href={caseHref(item.slug)}><span aria-hidden="true">↗</span>{item.title}</a></li>)}
+    </ul>
   </section>}
 </Base>
+<style>
+  .article-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .28fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
+  .article-hero-copy { gap: clamp(.85rem, 1.6vw, 1.45rem); }
+  .article-hero-copy h1 { max-width: 17ch; }
+  .article-author { justify-self: end; width: 100%; max-width: 20rem; padding-block-start: clamp(1.5rem, 3.5vw, 3.5rem); }
+  .article-author-label { margin: 0 0 1.5rem; color: var(--soft); font-size: .82rem; font-weight: 600; letter-spacing: .09em; }
+  .article-author-name { font-size: clamp(1rem, 1.3vw, 1.2rem); font-weight: 600; }
+  .article-author-role { color: var(--muted); font-size: clamp(.9rem, 1.1vw, 1.05rem); line-height: 1.45; }
+  .article-statistics { display: grid; gap: 1.5rem; }
+  .article-statistics dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.5rem; }
+  .article-statistics dd { color: var(--accent); font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1; }
+  .article-statistics dt { margin-top: .5rem; color: var(--muted); }
+  .article-statistics h3 { font-size: clamp(1.8rem, 2.5vw, 2.5rem); line-height: 1.08; }
+  .article-statistics .article-sources { color: var(--muted); opacity: .38; font-size: .875rem; }
+  .article-table { overflow-x: auto; }
+  .article-table th, .article-table td { padding: .8rem; }
+  @media (max-width: 700px) {
+    .article-hero { grid-template-columns: minmax(0, 1fr); }
+    .article-author { justify-self: start; max-width: none; padding-block-start: 0; }
+    .article-author-label { margin-bottom: .65rem; }
+    .article-author ul { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem 1rem; }
+  }
+</style>

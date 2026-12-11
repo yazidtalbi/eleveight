@@ -5,6 +5,12 @@ import tailwind from '@astrojs/tailwind';
 export default defineConfig({
   site: process.env.SITE_URL || undefined,
   trailingSlash: 'ignore',
+  redirects: {
+    '/insights/case-studies/bollore-logistics': '/insights?type=case#library',
+    '/insights/case-studies/cepsa': '/insights?type=case#library',
+    '/insights/case-studies/gerdau': '/insights?type=case#library',
+    '/insights/case-studies/econocom': '/insights?type=case#library',
+  },
   devToolbar: { enabled: false },
   vite: {
     optimizeDeps: {

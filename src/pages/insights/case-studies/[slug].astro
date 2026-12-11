@@ -18,10 +18,8 @@ const breadcrumbs = [
 ];
 const others = getCases().filter(other => other.slug !== item.slug).slice(0, 3);
 const caseStudyInterludes: Record<string, string> = {
-  'bollore-logistics': 'delivery',
-  cepsa: 'industrial-energy',
-  gerdau: 'industries-hero',
-  econocom: 'cloud-technology',
+  's4hana-global-rollout': 'industrial-energy',
+  'servicenow-deployments': 'cloud-technology',
 };
 const fields = [
   { title: 'Client', value: item.client },
@@ -67,7 +65,7 @@ const fields = [
         <div><dt>Service</dt><dd>{item.services.map(slug => <a href={tabLink('services', slug)}>{serviceLabel(slug)}</a>)}</dd></div>
       </dl>
       {(['challenge', 'solution', 'results'] as const).map((key, index) => <Fragment>
-        <section class:list={['split', 'case-story', `case-story-${key}`]}>
+        <section class:list={['case-story', `case-story-${key}`]}>
           <h2>{key[0].toUpperCase() + key.slice(1)}</h2>
           <p class="lead">{item.body[key]}</p>
         </section>
@@ -98,16 +96,14 @@ const fields = [
   .case-summary strong { font-weight: 600; }
   .case-hero { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
   .case-hero:has(.case-authors) { grid-template-columns: minmax(0, 1fr) minmax(12rem, .28fr); }
-  .case-hero-copy h1 { max-width: 19ch; font-size: clamp(3rem, 6.4vw, 6.5rem); overflow-wrap: anywhere; }
+  .case-hero-copy h1 { max-width: 19ch; overflow-wrap: anywhere; }
   .case-authors { justify-self: end; width: 100%; max-width: 20rem; padding-block-start: clamp(1.5rem, 3.5vw, 3.5rem); }
   .case-authors-label { margin: 0 0 1.5rem; color: var(--soft); font-size: .82rem; font-weight: 600; letter-spacing: .09em; }
-  .case-authors ul { display: grid; gap: clamp(1.2rem, 2vw, 1.8rem); list-style: none; margin: 0; padding: 0; }
-  .case-authors li { display: grid; justify-items: start; gap: .25rem; }
   .case-author-name { font-size: clamp(1rem, 1.3vw, 1.2rem); font-weight: 600; }
   .case-author-role { color: var(--muted); font-size: clamp(.9rem, 1.1vw, 1.05rem); line-height: 1.45; }
-  .case-author-linkedin { display: inline-flex; color: var(--accent); margin-block-start: .45rem; }
-  .case-author-linkedin :global(svg) { display: block; width: 1.1rem; height: 1.1rem; fill: currentColor; }
-  .case-story { align-items: start; }
+  .case-summary { max-width: var(--content-width); }
+  .case-story { max-width: 60rem; }
+  .case-story { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-items: start; gap: .85rem; }
   .case-story h2 { font-size: clamp(2.6rem, 4.6vw, 5.6rem); }
   .case-story-challenge { padding-block-end: clamp(1.5rem, 3vw, 3rem); border-block-end: 1px solid var(--line); }
   .case-interlude { aspect-ratio: 2.35; }
