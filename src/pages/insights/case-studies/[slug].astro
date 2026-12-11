@@ -5,6 +5,7 @@ import Media from '../../../components/Media.astro';
 import Metrics from '../../../components/Metrics.astro';
 import CaseCarousel from '../../../components/CaseCarousel.astro';
 import LinkedInIcon from '../../../components/LinkedInIcon.astro';
+import { getEditorialByline } from '../../../content/team';
 import { capabilityLabel, caseHref, caseLibraryHref, getCases, previewContent, serviceLabel, tabLink } from '../../../lib/content';
 import type { CaseStudy } from '../../../content/models';
 export function getStaticPaths() {
@@ -17,6 +18,7 @@ const breadcrumbs = [
   { label: item.client, href: caseHref(item.slug) },
 ];
 const others = getCases().filter(other => other.slug !== item.slug).slice(0, 3);
+const byline = getEditorialByline(item.slug);
 const caseStudyInterludes: Record<string, string> = {
   's4hana-global-rollout': 'industrial-energy',
   'servicenow-deployments': 'cloud-technology',
@@ -39,16 +41,14 @@ const fields = [
         <p class="lead">{item.intro}</p>
         {item.status === 'draft' && <p class="help">Draft case study for review.</p>}
       </div>
-      {item.writtenBy?.length && <aside class="case-authors" aria-label="Written by">
+      <aside class="case-authors" aria-label="Written by">
         <p class="case-authors-label">Written by</p>
-        <ul>{item.writtenBy.map(writer => <li>
+        <ul>{byline.map(writer => <li>
           <span class="case-author-name">{writer.name}</span>
           <span class="case-author-role">{writer.role}</span>
-          <span class="case-author-linkedin" aria-hidden="true">
-            <LinkedInIcon />
-          </span>
+          {writer.linkedIn && <a class="case-author-linkedin" href={writer.linkedIn} aria-label={`${writer.name} on LinkedIn`}><LinkedInIcon /></a>}
         </li>)}</ul>
-      </aside>}
+      </aside>
     </header>
     <Media id={item.media} class="wrap" eager />
     <section class="wrap section case-summary" aria-labelledby="case-summary-title">

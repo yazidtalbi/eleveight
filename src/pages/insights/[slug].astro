@@ -4,7 +4,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Media from '../../components/Media.astro';
 import RichText from '../../components/RichText.astro';
 import LinkedInIcon from '../../components/LinkedInIcon.astro';
-import { companyTeam } from '../../content/team';
+import { getEditorialByline } from '../../content/team';
 import { articleHref, capabilityLabel, getArticles, getCases, getTeam, caseHref, tabLink } from '../../lib/content';
 import type { Article } from '../../content/models';
 export function getStaticPaths() {
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { article } = Astro.props as { article: Article };
 const breadcrumbs = [{ label: 'Insights', href: '/insights' }, { label: article.title, href: articleHref(article.slug) }];
 const author = getTeam().find(person => person.id === article.author);
-const byline = companyTeam.slice(0, 2);
+const byline = getEditorialByline(article.slug);
 const words = article.body.flatMap(block => 'text' in block ? [block.text] : block.type === 'list' ? block.items : []).join(' ').trim().split(/\s+/).filter(Boolean);
 const minutes = Math.max(1, Math.ceil(words.length / 220));
 const published = article.date ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(article.date)) : '';

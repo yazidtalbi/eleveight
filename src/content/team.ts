@@ -18,6 +18,26 @@ export const companyTeam: CompanyTeamMember[] = [
   { name: 'Yassmine Drissi El Bouzaidi', role: 'Recruitment Specialist', media: 'yassmine-drissi-el-bouzaidi', portraitFocus: '50% 6%', linkedIn: 'https://www.linkedin.com/in/yassmine-drissi-el-bouzaidi-295455210/' },
 ];
 
+/** Return a stable, page-specific editorial byline featuring two or three real team members. */
+export function getEditorialByline(key: string): CompanyTeamMember[] {
+  let seed = 2166136261;
+  for (const character of key) seed = Math.imul(seed ^ character.charCodeAt(0), 16777619);
+  const random = () => {
+    seed += 0x6d2b79f5;
+    let value = seed;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+
+  const shuffled = [...companyTeam];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled.slice(0, 2 + Math.floor(random() * 2));
+}
+
 export const teamProfiles: TeamProfile[] = [
   {
     id: 'adam-bennani',
