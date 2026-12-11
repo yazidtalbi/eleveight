@@ -13,9 +13,11 @@ const { kind, entry } = Astro.props;
 const cases = getCases();
 const related = (entry.related ?? []).flatMap(slug => getArticle(slug) ?? []);
 const relatedKind = kind === 'industries' ? 'capabilities' : 'industries';
-const relatedEntries = getDirectory(relatedKind).filter(item =>
-  kind === 'industries' ? entry.capabilities?.includes(item.slug) : item.capabilities?.includes(entry.slug)
+const candidates = getDirectory(relatedKind);
+const matches = candidates.filter(item =>
+  kind === 'services' || (kind === 'industries' ? entry.capabilities?.includes(item.slug) : item.capabilities?.includes(entry.slug))
 );
+const relatedEntries = matches.length > 0 ? matches : candidates;
 const contact = `/contact?${new URLSearchParams({ type: 'client', ...(kind === 'services' ? { need: entry.slug } : {}) })}`;
 const scopeIcons = [
   'M4 5h6v6H4zM14 13h6v6h-6zM7 11v5h7',
@@ -67,7 +69,7 @@ const processIcons = [
       </section>;
     })}
     <CaseCarousel items={cases} nested />
-    <RelatedDirectory title={kind === 'industries' ? 'Related expertise' : 'Related Industries'} kind={relatedKind} items={relatedEntries} />
+    <RelatedDirectory title={kind === 'industries' ? 'Related expertise' : 'Related industries'} kind={relatedKind} items={relatedEntries} />
     {related.length > 0 && <section class="wrap editorial-rows-layout directory-list">
       <h3>Reading</h3>
       <div class="directory-links">
@@ -75,7 +77,7 @@ const processIcons = [
       </div>
     </section>}
   </div>
-  <LogoStrip collection="technologies" />
+  {kind === 'capabilities' && entry.slug === 'business-applications' && <LogoStrip collection="technologies" />}
 </article>
 
 <style>

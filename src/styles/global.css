@@ -168,7 +168,7 @@ td { color: var(--muted); }
 .reading ul { list-style-type: square; }
 .reading li::marker { color: var(--accent); }
 .related-reading { display: grid; grid-template-columns: minmax(10rem, .35fr) minmax(0, 1fr); align-items: start; gap: 1.5rem clamp(1.5rem, 3vw, 3rem); }
-.related-reading h2 { font-size: clamp(2rem, 3vw, 3rem); }
+.related-reading :is(h2, h3) { font-size: clamp(2rem, 3vw, 3rem); }
 .related-reading ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
 .related-reading a { display: flex; align-items: baseline; gap: 1.25rem; text-decoration: none; font-size: clamp(1rem, 1.3vw, 1.2rem); }
 .related-reading a span { color: var(--accent); flex: none; font-size: 1.3em; line-height: 1; }
@@ -363,14 +363,3 @@ strong, b, th { font-weight: 400; }
 @media (max-width: 740px) {
   .editorial-rows-layout { grid-template-columns: minmax(0, 1fr); }
 }
-
-
-.offices-section { justify-items: center; }
-.offices-intro { max-width: 35rem; text-align: center; }
-.offices-map { display: block; width: min(100%, 50rem); height: auto; }
-.offices { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.25rem clamp(1.5rem, 5vw, 5rem); max-width: 100%; }
-.office-location { display: grid; grid-template-columns: clamp(4rem, 11vw, 9rem) minmax(0, 1fr); align-items: center; gap: clamp(.8rem, 2vw, 1.75rem); }
-.office-location .media { aspect-ratio: 1.45; }
-.office-location h3 { font-size: clamp(2.5rem, 6vw, 6.25rem); line-height: .95; overflow-wrap: anywhere; }
-.office-location p { margin-top: .45rem; font-size: .9375rem; }
-@media (max-width: 640px) { .offices { display: grid; grid-template-columns: minmax(0, 1fr); } }

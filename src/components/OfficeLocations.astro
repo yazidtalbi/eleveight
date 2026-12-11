@@ -1,0 +1,70 @@
+---
+import { site } from '../content/site';
+import Arrow from './Arrow.astro';
+import world from '../../public/brand/world.svg?raw';
+
+const map = world.replace('stroke="#f3f6fb"', 'stroke="#7e98ce"').replace('stroke-width="8"', 'stroke-width="3"');
+---
+<section class="wrap section offices-section" aria-labelledby="offices">
+  <div class="offices-map" aria-hidden="true">
+    <div class="offices-map-dots" set:html={map} />
+    <svg class="offices-map-route" viewBox="0 0 680 380" fill="none">
+      <defs>
+        <filter id="office-route-glow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+        <linearGradient id="office-route-color" x1="310" y1="170" x2="355" y2="115" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#a2afff" /><stop offset="1" stop-color="#f4f6ff" />
+        </linearGradient>
+      </defs>
+      <path d="M310 170Q320 116 355 115" stroke="#9aaeff" stroke-width="5" filter="url(#office-route-glow)" />
+      <path d="M310 170Q320 116 355 115" stroke="url(#office-route-color)" stroke-width="1.4" />
+      {[{ x: 355, y: 115, city: 'Paris', width: 54 }, { x: 310, y: 170, city: 'Casablanca', width: 84 }].map(marker => <g>
+        <circle cx={marker.x} cy={marker.y} r="22" fill="#a5b8ff" fill-opacity=".04" stroke="#a5b8ff" stroke-opacity=".08" />
+        <circle cx={marker.x} cy={marker.y} r="14" fill="#a5b8ff" fill-opacity=".07" />
+        <circle cx={marker.x} cy={marker.y} r="8" fill="#a5b8ff" filter="url(#office-route-glow)" />
+        <circle cx={marker.x} cy={marker.y} r="4" fill="#f8faff" stroke="#b3c6ff" />
+        <rect x={marker.x + 19} y={marker.y - 15} width={marker.width} height="24" rx="12" fill="#020618" stroke="#a7b8ec" stroke-width=".7" />
+        <text x={marker.x + 19 + marker.width / 2} y={marker.y + 1} text-anchor="middle" fill="#f8faff" font-size="11" font-family="var(--sans)">{marker.city}</text>
+      </g>)}
+    </svg>
+  </div>
+  <div class="offices-heading">
+    <h2 id="offices">We build technology teams<br />from Paris and Casablanca.</h2>
+  </div>
+  <div class="offices">
+    {site.offices.map(office => <article class="office-location">
+      <p class="office-country">{office.country}</p>
+      <h3>{office.city}</h3>
+      <p class="office-address">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+        {office.address}
+      </p>
+      <a class="office-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${office.address}, ${office.country}`)}`} target="_blank" rel="noopener noreferrer" aria-label={`Get directions to our ${office.city} office (opens in a new tab)`}>Get directions <Arrow direction="diagonal" /></a>
+    </article>)}
+  </div>
+</section>
+
+<style>
+  .offices-section { display: grid; justify-items: center; gap: clamp(2rem, 3vw, 3rem); }
+  .offices-map { position: relative; width: min(100%, 56rem); margin-block-end: -1rem; }
+  .offices-map-dots { opacity: .65; mask-image: linear-gradient(#000 45%, rgb(0 0 0 / .55)); }
+  .offices-map-dots :global(svg) { display: block; width: 100%; height: auto; }
+  .offices-map-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .offices-heading { display: grid; justify-items: center; gap: 1.25rem; text-align: center; }
+  .offices-heading h2 { font-family: var(--sans); font-size: clamp(1.35rem, 2.3vw, 2.1rem); font-weight: 400; line-height: 1.4; letter-spacing: -.025em; text-wrap: initial; }
+  .offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 51rem); margin-block-start: .75rem; }
+  .offices-section .office-location { display: grid; justify-items: center; align-content: start; text-align: center; min-width: 0; padding-inline: clamp(1rem, 4vw, 4rem); }
+  .office-location + .office-location { border-inline-start: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+  .office-country { color: var(--muted); font-size: .75rem; font-weight: 400; letter-spacing: .28em; text-transform: uppercase; }
+  .office-location h3 { margin-block: .4rem .85rem; font-size: clamp(2.75rem, 5vw, 4.5rem); line-height: 1; letter-spacing: -.03em; }
+  .office-address { display: flex; justify-content: center; align-items: baseline; gap: .65rem; font-size: .875rem; line-height: 1.6; }
+  .office-address svg { width: 1rem; height: 1rem; flex: none; align-self: start; margin-block-start: .2rem; }
+  .office-directions { display: inline-flex; align-items: center; gap: .7rem; padding-block: .25rem; margin-block-start: .8rem; border-block-end: 1px solid #7c8dad; font-size: .875rem; font-weight: 500; text-decoration: none; }
+  .office-directions:hover :global(.arrow) { transform: translate(.12em, -.12em); }
+  @media (max-width: 640px) {
+    .offices { grid-template-columns: 1fr; gap: 1.75rem; width: min(100%, 25rem); }
+    .offices-section .office-location { padding-inline: 0; }
+    .office-location + .office-location { border-inline-start: 0; border-block-start: 1px solid var(--line); padding-block-start: 1.75rem; }
+  }
+</style>

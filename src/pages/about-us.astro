@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Media from '../components/Media.astro';
+import OfficeLocations from '../components/OfficeLocations.astro';
 import Metrics from '../components/Metrics.astro';
 import AboutPurpose from '../components/AboutPurpose.astro';
 import TeamDirectory from '../components/TeamDirectory.astro';
-import { site, statistics } from '../content/site';
+import { statistics } from '../content/site';
 ---
 <Base>
   <div class="about-page">
@@ -25,19 +25,7 @@ import { site, statistics } from '../content/site';
     </div>
     <TeamDirectory />
     <AboutPurpose intro="We partner with businesses for the long term, connecting them with technology talent to help their teams deliver measurable results through technology-led transformation." />
-    <section class="wrap section stack offices-section" aria-labelledby="offices">
-      <img class="offices-map" src={site.brand.world} width="680" height="380" alt="" loading="lazy" decoding="async" />
-      <p id="offices" class="lead offices-intro">We build technology teams from Paris and Casablanca.</p>
-      <div class="offices">
-        {site.offices.map(office => <article class="office-location">
-          <Media id={office.media} />
-          <div>
-            <h3>{office.city}</h3>
-            <p>{office.address ?? office.country}</p>
-          </div>
-        </article>)}
-      </div>
-    </section>
+    <OfficeLocations />
   </div>
 </Base>
 <style>

@@ -17,14 +17,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const locale = getLocale(path);
 const landing = path === '/' || path === '/fr';
 const ctas: Record<string, { title: string; text: string; link: { href: string; label: string } }> = {
-  '/services': { title: 'Let’s move your project forward.', text: 'Find the right people and support for your technology priorities.', link: { href: '/contact', label: 'Discuss your project' } },
-  '/capabilities': { title: 'Put expertise to work.', text: 'Bring the right skills to your next technology challenge.', link: { href: '/contact', label: 'Talk to our team' } },
-  '/industries': { title: 'Make progress in your industry.', text: 'Find technology expertise for the challenges your business faces.', link: { href: '/contact', label: 'Discuss your needs' } },
+  '/services': { title: 'Your next project.\nThe right support.', text: 'From finding talent to delivering projects, let’s build the support your business needs.', link: { href: '/contact', label: 'Discuss your project' } },
+  '/capabilities': { title: 'The right expertise\nchanges everything.', text: 'Connect with specialists who understand your technology and help you move forward.', link: { href: '/contact', label: 'Find your expertise' } },
+  '/industries': { title: 'Your industry.\nOur shared focus.', text: 'Let’s bring the right technology and talent to the challenges shaping your sector.', link: { href: '/contact', label: 'Discuss your challenges' } },
   '/join-us': { title: 'Your next opportunity starts here.', text: 'Find work that fits your skills and ambitions.', link: { href: '/contact?type=talent', label: 'Get in touch' } },
   '/about-us': { title: 'Let’s get to know each other.', text: 'Meet the people ready to help with your next challenge.', link: { href: '/contact', label: 'Contact our team' } },
   '/contact': { title: 'Ready to start a conversation?', text: 'Tell us what you’re looking for and our team will be in touch.', link: { href: '#main-content', label: 'Get in touch' } },
 };
-const pageCta = ctas[path];
+const businessSection = ['/services', '/capabilities', '/industries'].find(section => path === section || path.startsWith(`${section}/`));
+const pageCta = ctas[businessSection ?? path];
 const adobeFontsProjectId = import.meta.env.PUBLIC_ADOBE_FONTS_PROJECT_ID;
 const { seo = pageSEO[path], breadcrumbs, noindex, schema = [], footerCta = true } = Astro.props;
 const title = path === '/' ? seo.title : `${seo.title} | ${site.name}`;
