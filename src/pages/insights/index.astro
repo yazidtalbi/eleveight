@@ -28,8 +28,8 @@ const groups = getDirectory('capabilities').map(capability => {
   <div class="insights-page">
     <BusinessHero title="Insights" intro="Ideas, research and case studies to help you navigate technology and change." artwork="insights" />
     <div id="library" class="insights-carousels">
-      <CaseCarousel items={cases} title="Case studies" colors={cardColors} showAll={false} />
-      {groups.map((group, index) => <CaseCarousel items={group.items} title={group.label} hrefs={group.hrefs} linkLabel="Read article" colors={[...cardColors.slice(index + 1), ...cardColors.slice(0, index + 1)]} showAll={false} showSubtitle={false} />)}
+      <CaseCarousel items={cases} title="Case studies" colors={cardColors} showAll={false} outlineControls />
+      {groups.map((group, index) => <CaseCarousel items={group.items} title={group.label} hrefs={group.hrefs} linkLabel="Read article" colors={[...cardColors.slice(index + 1), ...cardColors.slice(0, index + 1)]} showAll={false} showSubtitle={false} outlineControls />)}
     </div>
   </div>
 </Base>
