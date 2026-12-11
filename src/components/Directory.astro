@@ -68,8 +68,8 @@ const processIcons = [
         </ul>
       </section>;
     })}
-    <CaseCarousel items={cases} nested outlineControls />
     {kind === 'capabilities' && entry.slug === 'business-applications' && <LogoStrip collection="technologies" />}
+    <CaseCarousel items={cases} nested outlineControls />
     <RelatedDirectory title={kind === 'industries' ? 'Related expertise' : 'Related industries'} kind={relatedKind} items={relatedEntries} />
     {related.length > 0 && <section class="wrap editorial-rows-layout directory-list">
       <h3>Reading</h3>
