@@ -41,7 +41,7 @@ const { sections, heroArtwork } = Astro.props;
     case 'tabs':
       return <DirectoryOverview kind={section.collection} />;
     case 'cases':
-      return <CaseCarousel items={section.slugs ? section.slugs.flatMap(slug => getCase(slug) ?? []) : getCases()} />;
+      return <CaseCarousel items={section.slugs ? section.slugs.flatMap(slug => getCase(slug) ?? []) : getCases()} outlineControls />;
     case 'related': {
       const items = section.slugs.flatMap(slug => getArticle(slug) ?? []);
       return items.length > 0 && <section class="wrap section stack">
